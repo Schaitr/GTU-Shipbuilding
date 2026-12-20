@@ -467,7 +467,6 @@ class GTUOrder extends LitElement {
 	@property() private quantities = new Map<keyof typeof prices, number>();
 	@property() private message = '';
 	@property() private orderId = '';
-	@property() private lookupToken = '';
 	@property() private lookupMessage = '';
 	@property() private lookupBusy = false;
 	@property() private busy = false;
@@ -480,7 +479,6 @@ class GTUOrder extends LitElement {
 		this.mode = mode;
 		this.message = '';
 		this.orderId = '';
-		this.lookupToken = '';
 		this.requestUpdate();
 	}
 
@@ -562,10 +560,9 @@ class GTUOrder extends LitElement {
 			});
 			if (!response.ok) throw new Error('The order service could not accept the request.');
 			const result = await response.json();
-			if (!result.success || !result.orderId || !result.lookupToken) throw new Error(result.message || 'The order could not be confirmed.');
+			if (!result.success || !result.orderId) throw new Error(result.message || 'The order could not be confirmed.');
 			this.orderId = String(result.orderId);
-			this.lookupToken = String(result.lookupToken);
-			this.message = 'Your order was submitted successfully and is awaiting approval.';
+			this.message = 'Your order was submitted successfully and has been received.';
 			form.reset();
 			this.quantities = new Map();
 			this.selectedShip = '';
@@ -586,7 +583,6 @@ class GTUOrder extends LitElement {
 			const data = {
 				action: 'lookup',
 				orderId: String(new FormData(form).get('lookupOrderId') ?? '').trim(),
-				lookupToken: String(new FormData(form).get('lookupToken') ?? '').trim(),
 			};
 			const response = await fetch(ORDER_API_URL, {
 				method: 'POST',
@@ -620,10 +616,13 @@ class GTUOrder extends LitElement {
 						<legend>Customer details</legend>
 						<div class="form-grid">
 							<label>Username <span class="required">*</span><input name="username" required maxlength="60" autocomplete="username"></label>
-							<label>Company Code <span class="required">*</span><input name="companyCode" required maxlength="30"></label>
+							<label>Company Code <span class="required">*</span><input name="companyCode" required minlength="1" maxlength="4" title="Company Code must be between 1 and 4 characters."></label>
 							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
-							<label>Preferred currency <span class="required">*</span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
 						</div>
+					</fieldset>
+					<fieldset>
+						<legend>Preferred currency</legend>
+						<label class="currency-field">Preferred currency <span class="required">*</span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
 					</fieldset>
 					${this.mode === 'ship' ? html`
 							<fieldset>
@@ -665,14 +664,13 @@ class GTUOrder extends LitElement {
 					<p class="muted">This is an estimate based on the website's listed component prices. Final pricing is confirmed during review.</p>
 					<button class="submit-order" type="submit" ?disabled=${this.busy || !ORDER_API_URL}>${this.busy ? 'Submitting…' : 'Submit order'}</button>
 					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
-					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Pending Approval</p><p><strong>Private lookup key:</strong> ${this.lookupToken}</p><p class="muted">Save both the Order ID and lookup key. You will need them to check this order's status later.</p>` : ''}</div>` : ''}
+					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Order Received</p><p class="muted">Save your Order ID. You will need it to check this order's status later.</p>` : ''}</div>` : ''}
 				</form>
 				<div class="status-lookup">
 					<h3>Check an existing order</h3>
-					<p class="muted">Enter the Order ID and private lookup key shown after submission. These details only retrieve that specific order.</p>
+					<p class="muted">Enter your Order ID to check its current status.</p>
 					<form @submit=${this.lookup}>
 						<label>Order ID<input name="lookupOrderId" required maxlength="30" placeholder="GTU-YYYYMMDD-XXXXXX"></label>
-						<label>Private lookup key<input name="lookupToken" type="password" required minlength="20" autocomplete="off"></label>
 						<button class="submit-order" type="submit" ?disabled=${this.lookupBusy}>${this.lookupBusy ? 'Checking…' : 'Check order status'}</button>
 						${this.lookupMessage ? html`<p class="notice" role="status">${this.lookupMessage}</p>` : ''}
 					</form>
@@ -683,7 +681,7 @@ class GTUOrder extends LitElement {
 
 	static styles = css`
 		.status-lookup { margin-top: 1.5em; padding-top: 1em; border-top: 1px solid #555; }
-		.status-lookup form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75em; align-items: end; }
+		.status-lookup form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em 1.25em; align-items: end; }\n\t\t.status-lookup form label { min-width: 0; margin: 0; }\n\t\t.status-lookup form input { box-sizing: border-box; width: 100%; min-width: 0; }\n\t\t.status-lookup form button { grid-column: 1 / -1; justify-self: start; }
 		.order-panel { margin: 2em 0; padding: 1.25em; border: 1px solid #555; border-radius: 8px; background: #111c; }
 		h2 { margin-top: 0; }
 		.intro, .muted { color: #bbb; line-height: 1.5; }
@@ -693,7 +691,32 @@ class GTUOrder extends LitElement {
 		.order-modes button.active { border-color: #0af; background: #123247; }
 		fieldset { margin: 1em 0; padding: 1em; border: 1px solid #444; border-radius: 5px; }
 		legend { padding: 0 .4em; font-weight: bold; }
-		.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1em; }
+		.form-grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			column-gap: 1.25em;
+			row-gap: 1em;
+			align-items: start;
+		}
+		.form-grid > label {
+			min-width: 0;
+			margin: 0;
+		}
+		.currency-field {
+			max-width: 320px;
+		}
+		.form-grid input,
+		.form-grid select {
+			width: 100%;
+			min-width: 0;
+			box-sizing: border-box;
+		}
+		@media (max-width: 760px) {
+			.form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		}
+		@media (max-width: 520px) {
+			.form-grid { grid-template-columns: minmax(0, 1fr); }
+		}
 		form label { display: grid; gap: .4em; margin: .5em 0; }
 		form input:not([type=file]), form select, form textarea { width: 100%; min-width: 0; padding: .6em; color: #eee; background: #151515; border: 1px solid #666; border-radius: 3px; }
 		.required { color: #ff9a75; }
@@ -705,6 +728,6 @@ class GTUOrder extends LitElement {
 		.submit-order { background: #07527a; border-color: #0af; }
 		.submit-order:disabled { opacity: .5; cursor: not-allowed; }
 		.setup-note, .notice { padding: .8em; border-radius: 4px; background: #332b16; color: #ffe0a0; }
-		@media (max-width: 600px) { .order-panel { padding: .8em; } .order-modes { display: grid; } .estimate { flex-direction: column; } }
+		@media (max-width: 600px) { .order-panel { padding: .8em; } .order-modes { display: grid; } .estimate { flex-direction: column; } .status-lookup form { grid-template-columns: minmax(0, 1fr); } .status-lookup form button { grid-column: auto; } }
 	`;
 }
