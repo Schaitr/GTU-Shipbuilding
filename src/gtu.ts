@@ -624,7 +624,8 @@ class GTUOrder extends LitElement {
 						` : ''}
 					<fieldset>
 						<legend>Delivery and remarks</legend>
-						<label>Delivery preference <select name="delivery"><option value="Moria Station (MOR)">Moria Station (MOR)</option><option value="Moria system shipyard">Shipyard in the Moria system (specify in remarks)</option></select></label>
+						<label>Delivery preference <select name="delivery"><option value="Moria Station (MOR)">Moria Station (MOR)</option><option value="Other location (subject to delivery charge and shipbuilder schedule)">Other location (subject to delivery charge and shipbuilder's shipping schedule)</option></select></label>
+						<p class="muted">Delivery to any location other than Moria Station (MOR) is subject to an additional delivery charge and the shipbuilder's shipping schedule. Please specify your requested delivery location in the remarks.</p>
 						<label>Additional instructions <textarea name="remarks" rows="3" maxlength="1500" placeholder="Optional notes or delivery details"></textarea></label>
 					</fieldset>
 					<div class="estimate"><span>Estimated component total</span><strong>${fmt.format(this.total)} ${(document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? ''}</strong></div>
