@@ -2,14 +2,25 @@
 <html>
 <head>
 	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>GTU Shipworks</title>
 	<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 	<main>
 		<h1>GTU Shipworks</h1>
-		<gtu-table></gtu-table>
-		<gtu-order></gtu-order>
+		<nav class="site-navigation" aria-label="Main navigation">
+			<a href="#information">Information</a>
+			<a href="#order">Go straight to Order</a>
+		</nav>
+		<section id="information">
+			<h2>Information &amp; Build Calculator</h2>
+			<p>Browse ship kits and experiment with component selections and pricing. Nothing is submitted until you complete the Order section.</p>
+			<gtu-table></gtu-table>
+		</section>
+		<section id="order">
+			<gtu-order></gtu-order>
+		</section>
 	</main>
 	<script type="module" src="./dist/gtu.js"></script>
 </body>
