@@ -454,3 +454,212 @@ if (document.location.hash.slice(1))
 function entries<T extends object>(obj: T) {
     return Object.entries(obj) as [keyof T, T[keyof T]][];
 }
+
+
+// Customer ordering interface. Configure this with the deployed HTTPS order API
+// before enabling live submissions. The API must validate and store orders server-side.
+const ORDER_API_URL = '';
+
+@customElement('gtu-order')
+class GTUOrder extends LitElement {
+	@property() private mode: 'ship' | 'parts' | 'screenshot' = 'ship';
+	@property() private selectedShip = '';
+	@property() private quantities = new Map<keyof typeof prices, number>();
+	@property() private message = '';
+	@property() private orderId = '';
+	@property() private busy = false;
+
+	private get total() {
+		return [...this.quantities.entries()].reduce((sum, [code, qty]) => sum + prices[code] * qty, 0);
+	}
+
+	private chooseMode(mode: 'ship' | 'parts' | 'screenshot') {
+		this.mode = mode;
+		this.message = '';
+		this.orderId = '';
+		this.requestUpdate();
+	}
+
+	private chooseShip(name: string) {
+		this.selectedShip = name;
+		const kit = [...ships, ...upgrades].find(item => item.name === name);
+		this.quantities = new Map(Object.entries(kit?.components ?? {}) as [keyof typeof prices, number][]);
+		this.requestUpdate();
+	}
+
+	private updateQuantity(event: Event, code: keyof typeof prices) {
+		const input = event.target as HTMLInputElement;
+		const quantity = Math.max(0, Math.floor(input.valueAsNumber || 0));
+		const next = new Map(this.quantities);
+		if (quantity > 0) next.set(code, quantity);
+		else next.delete(code);
+		this.quantities = next;
+		this.requestUpdate();
+	}
+
+	private async fileAsDataUrl(file: File): Promise<{name: string; type: string; data: string}> {
+		return new Promise((resolve, reject) => {
+			const reader = new FileReader();
+			reader.onload = () => resolve({name: file.name, type: file.type, data: String(reader.result).split(',')[1] ?? ''});
+			reader.onerror = () => reject(new Error('Could not read an uploaded image.'));
+			reader.readAsDataURL(file);
+		});
+	}
+
+	private async submit(event: SubmitEvent) {
+		event.preventDefault();
+		this.message = '';
+		this.orderId = '';
+		const form = event.currentTarget as HTMLFormElement;
+		if (!form.reportValidity()) return;
+		if (!ORDER_API_URL) {
+			this.message = 'Online submission is not connected yet. Your details have not been sent or saved. Please try again once ordering is enabled.';
+			return;
+		}
+		if (this.mode === 'ship' && !this.selectedShip) {
+			this.message = 'Please select a pre-built ship.';
+			return;
+		}
+		if (this.mode === 'parts' && this.quantities.size === 0) {
+			this.message = 'Please select at least one component.';
+			return;
+		}
+		const files = [...((form.elements.namedItem('buildImages') as HTMLInputElement | null)?.files ?? [])];
+		if (this.mode === 'screenshot' && files.length === 0) {
+			this.message = 'Please attach at least one screenshot of your desired build.';
+			return;
+		}
+		if (files.some(file => !file.type.startsWith('image/'))) {
+			this.message = 'Only image files can be uploaded.';
+			return;
+		}
+		if (files.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024) {
+			this.message = 'Please keep the combined screenshot size below 5 MB.';
+			return;
+		}
+		this.busy = true;
+		try {
+			const data = {
+				username: String(new FormData(form).get('username') ?? '').trim(),
+				companyCode: String(new FormData(form).get('companyCode') ?? '').trim(),
+				discord: String(new FormData(form).get('discord') ?? '').trim(),
+				currency: String(new FormData(form).get('currency') ?? ''),
+				delivery: String(new FormData(form).get('delivery') ?? 'Moria Station (MOR)'),
+				orderType: this.mode,
+				shipName: this.mode === 'ship' ? this.selectedShip : '',
+				components: Object.fromEntries(this.quantities),
+				remarks: String(new FormData(form).get('remarks') ?? '').trim(),
+				images: await Promise.all(files.map(file => this.fileAsDataUrl(file))),
+			};
+			const response = await fetch(ORDER_API_URL, {
+				method: 'POST',
+				headers: {'Content-Type': 'text/plain;charset=utf-8'},
+				body: JSON.stringify(data),
+			});
+			if (!response.ok) throw new Error('The order service could not accept the request.');
+			const result = await response.json();
+			if (!result.success || !result.orderId) throw new Error(result.message || 'The order could not be confirmed.');
+			this.orderId = String(result.orderId);
+			this.message = 'Your order was submitted successfully and is awaiting approval.';
+			form.reset();
+			this.quantities = new Map();
+			this.selectedShip = '';
+		} catch (error) {
+			this.message = error instanceof Error ? error.message : 'Submission failed. Please try again.';
+		} finally {
+			this.busy = false;
+		}
+	}
+
+	protected render() {
+		const selectedKit = ships.find(item => item.name === this.selectedShip);
+		return html`
+			<section class="order-panel">
+				<h2>Place an Order</h2>
+				<p class="intro">Choose a pre-built ship, assemble a custom component order, or upload a screenshot of your desired build. All orders are reviewed before being added to the production schedule.</p>
+				<div class="order-modes" role="group" aria-label="Order type">
+					<button type="button" class=${this.mode === 'ship' ? 'active' : ''} @click=${() => this.chooseMode('ship')}>Pre-built ship</button>
+					<button type="button" class=${this.mode === 'parts' ? 'active' : ''} @click=${() => this.chooseMode('parts')}>Choose components</button>
+					<button type="button" class=${this.mode === 'screenshot' ? 'active' : ''} @click=${() => this.chooseMode('screenshot')}>Upload build screenshot</button>
+				</div>
+				<form @submit=${this.submit}>
+					<fieldset>
+						<legend>Customer details</legend>
+						<div class="form-grid">
+							<label>Username <span class="required">*</span><input name="username" required maxlength="80" autocomplete="username"></label>
+							<label>Company Code <span class="required">*</span><input name="companyCode" required maxlength="40"></label>
+							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
+							<label>Preferred currency <span class="required">*</span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
+						</div>
+					</fieldset>
+					${this.mode === 'ship' ? html`
+							<fieldset>
+								<legend>Choose a pre-built ship</legend>
+								<label>Ship design <span class="required">*</span>
+									<select .value=${this.selectedShip} @change=${(e: Event) => this.chooseShip((e.target as HTMLSelectElement).value)}>
+										<option value="">Select a ship</option>
+										${ships.map(ship => html`<option value=${ship.name}>${ship.name}</option>`)}
+										${upgrades.map(ship => html`<option value=${ship.name}>${ship.name}</option>`)}
+									</select>
+								</label>
+								${selectedKit ? html`<p class="muted">Selected: ${selectedKit.name}. Component list and estimate are shown below.</p>` : ''}
+							</fieldset>
+						` : ''}
+					${this.mode === 'parts' ? html`
+							<fieldset>
+								<legend>Choose components and quantities</legend>
+								<div class="component-list">
+									${entries(prices).map(([code, price]) => html`
+										<label class="component-row"><span>${code}<small>${fmt.format(price)} each</small></span><input aria-label=${'Quantity of ' + code} type="number" min="0" step="1" .value=${String(this.quantities.get(code) ?? '')} @input=${(e: Event) => this.updateQuantity(e, code)}></label>
+									`)}
+								</div>
+							</fieldset>
+						` : ''}
+					${this.mode === 'screenshot' ? html`
+							<fieldset>
+								<legend>Desired build screenshot</legend>
+								<label>Upload image(s) <span class="required">*</span><input name="buildImages" type="file" accept="image/*" multiple required></label>
+								<p class="muted">Image uploads are limited to 5 MB combined.</p>
+							</fieldset>
+						` : ''}
+					<fieldset>
+						<legend>Delivery and remarks</legend>
+						<label>Delivery preference <select name="delivery"><option value="Moria Station (MOR)">Moria Station (MOR)</option><option value="Other location (subject to delivery charge and shipbuilder schedule)">Other location (subject to delivery charge and shipbuilder's shipping schedule)</option></select></label>
+						<p class="muted">Delivery to any location other than Moria Station (MOR) is subject to an additional delivery charge and the shipbuilder's shipping schedule. Please specify your requested delivery location in the remarks.</p>
+						<label>Additional instructions <textarea name="remarks" rows="3" maxlength="1500" placeholder="Optional notes or delivery details"></textarea></label>
+					</fieldset>
+					<div class="estimate"><span>Estimated component total</span><strong>${fmt.format(this.total)} ${(document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? ''}</strong></div>
+					<p class="muted">This is an estimate based on the website's listed component prices. Final pricing is confirmed during review.</p>
+					<button class="submit-order" type="submit" ?disabled=${this.busy || !ORDER_API_URL}>${this.busy ? 'Submitting…' : 'Submit order'}</button>
+					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
+					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Pending Approval</p>` : ''}</div>` : ''}
+				</form>
+			</section>
+		`;
+	}
+
+	static styles = css`
+		.order-panel { margin: 2em 0; padding: 1.25em; border: 1px solid #555; border-radius: 8px; background: #111c; }
+		h2 { margin-top: 0; }
+		.intro, .muted { color: #bbb; line-height: 1.5; }
+		.order-modes { display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0 1.5em; }
+		button, input, select, textarea { font: inherit; }
+		.order-modes button, .submit-order { padding: .7em 1em; border: 1px solid #666; border-radius: 4px; background: #222; color: #eee; cursor: pointer; }
+		.order-modes button.active { border-color: #0af; background: #123247; }
+		fieldset { margin: 1em 0; padding: 1em; border: 1px solid #444; border-radius: 5px; }
+		legend { padding: 0 .4em; font-weight: bold; }
+		.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1em; }
+		form label { display: grid; gap: .4em; margin: .5em 0; }
+		form input:not([type=file]), form select, form textarea { width: 100%; min-width: 0; padding: .6em; color: #eee; background: #151515; border: 1px solid #666; border-radius: 3px; }
+		.required { color: #ff9a75; }
+		.component-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .3em 1em; max-height: 360px; overflow: auto; }
+		.component-row { display: flex !important; align-items: center; justify-content: space-between; gap: .5em; padding: .25em 0; }
+		.component-row small { display: block; color: #aaa; font-size: .8em; }
+		.component-row input { width: 5em !important; }
+		.estimate { display: flex; justify-content: space-between; gap: 1em; padding: 1em 0; border-top: 1px solid #555; font-size: 1.1em; }
+		.submit-order { background: #07527a; border-color: #0af; }
+		.submit-order:disabled { opacity: .5; cursor: not-allowed; }
+		.setup-note, .notice { padding: .8em; border-radius: 4px; background: #332b16; color: #ffe0a0; }
+		@media (max-width: 600px) { .order-panel { padding: .8em; } .order-modes { display: grid; } .estimate { flex-direction: column; } }
+	`;
+}
