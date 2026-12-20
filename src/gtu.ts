@@ -565,7 +565,7 @@ class GTUOrder extends LitElement {
 			if (!result.success || !result.orderId || !result.lookupToken) throw new Error(result.message || 'The order could not be confirmed.');
 			this.orderId = String(result.orderId);
 			this.lookupToken = String(result.lookupToken);
-			this.message = 'Your order was submitted successfully and is awaiting approval.';
+			this.message = 'Your order was submitted successfully and has been received.';
 			form.reset();
 			this.quantities = new Map();
 			this.selectedShip = '';
@@ -620,7 +620,7 @@ class GTUOrder extends LitElement {
 						<legend>Customer details</legend>
 						<div class="form-grid">
 							<label>Username <span class="required">*</span><input name="username" required maxlength="60" autocomplete="username"></label>
-							<label>Company Code <span class="required">*</span><input name="companyCode" required maxlength="30"></label>
+							<label>Company Code <span class="required">*</span><input name="companyCode" required minlength="4" maxlength="4" title="Company Code must be exactly 4 characters."></label>
 							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
 						</div>
 					</fieldset>
@@ -668,7 +668,7 @@ class GTUOrder extends LitElement {
 					<p class="muted">This is an estimate based on the website's listed component prices. Final pricing is confirmed during review.</p>
 					<button class="submit-order" type="submit" ?disabled=${this.busy || !ORDER_API_URL}>${this.busy ? 'Submitting…' : 'Submit order'}</button>
 					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
-					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Pending Approval</p><p><strong>Private lookup key:</strong> ${this.lookupToken}</p><p class="muted">Save both the Order ID and lookup key. You will need them to check this order's status later.</p>` : ''}</div>` : ''}
+					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Order Received</p><p><strong>Private lookup key:</strong> ${this.lookupToken}</p><p class="muted">Save both the Order ID and lookup key. You will need them to check this order's status later.</p>` : ''}</div>` : ''}
 				</form>
 				<div class="status-lookup">
 					<h3>Check an existing order</h3>
@@ -686,7 +686,7 @@ class GTUOrder extends LitElement {
 
 	static styles = css`
 		.status-lookup { margin-top: 1.5em; padding-top: 1em; border-top: 1px solid #555; }
-		.status-lookup form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75em; align-items: end; }
+		.status-lookup form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em 1.25em; align-items: end; }\n\t\t.status-lookup form label { min-width: 0; margin: 0; }\n\t\t.status-lookup form input { box-sizing: border-box; width: 100%; min-width: 0; }\n\t\t.status-lookup form button { grid-column: 1 / -1; justify-self: start; }
 		.order-panel { margin: 2em 0; padding: 1.25em; border: 1px solid #555; border-radius: 8px; background: #111c; }
 		h2 { margin-top: 0; }
 		.intro, .muted { color: #bbb; line-height: 1.5; }
@@ -733,6 +733,6 @@ class GTUOrder extends LitElement {
 		.submit-order { background: #07527a; border-color: #0af; }
 		.submit-order:disabled { opacity: .5; cursor: not-allowed; }
 		.setup-note, .notice { padding: .8em; border-radius: 4px; background: #332b16; color: #ffe0a0; }
-		@media (max-width: 600px) { .order-panel { padding: .8em; } .order-modes { display: grid; } .estimate { flex-direction: column; } }
+		@media (max-width: 600px) { .order-panel { padding: .8em; } .order-modes { display: grid; } .estimate { flex-direction: column; } .status-lookup form { grid-template-columns: minmax(0, 1fr); } .status-lookup form button { grid-column: auto; } }
 	`;
 }
