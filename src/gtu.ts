@@ -622,8 +622,11 @@ class GTUOrder extends LitElement {
 							<label>Username <span class="required">*</span><input name="username" required maxlength="60" autocomplete="username"></label>
 							<label>Company Code <span class="required">*</span><input name="companyCode" required maxlength="30"></label>
 							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
-							<label>Preferred currency <span class="required">*</span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
 						</div>
+					</fieldset>
+					<fieldset>
+						<legend>Preferred currency</legend>
+						<label class="currency-field">Preferred currency <span class="required">*</span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
 					</fieldset>
 					${this.mode === 'ship' ? html`
 							<fieldset>
@@ -703,6 +706,9 @@ class GTUOrder extends LitElement {
 		.form-grid > label {
 			min-width: 0;
 			margin: 0;
+		}
+		.currency-field {
+			max-width: 320px;
 		}
 		.form-grid input,
 		.form-grid select {
