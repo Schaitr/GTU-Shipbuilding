@@ -480,7 +480,7 @@ class GTUOrder extends LitElement {
 	private chooseMode(mode: 'ship' | 'parts' | 'screenshot') {
 		this.mode = mode;
 		this.message = '';
-		this.orderId = '';
+		this.orderIds = [];
 		this.requestUpdate();
 	}
 
@@ -521,7 +521,7 @@ class GTUOrder extends LitElement {
 	private async submit(event: SubmitEvent) {
 		event.preventDefault();
 		this.message = '';
-		this.orderId = '';
+		this.orderIds = [];
 		const form = event.currentTarget as HTMLFormElement;
 		if (!form.reportValidity()) return;
 		if (!ORDER_API_URL) {
@@ -551,33 +551,45 @@ class GTUOrder extends LitElement {
 		}
 		this.busy = true;
 		try {
-			const data = {
-				username: String(new FormData(form).get('username') ?? '').trim(),
-				companyCode: String(new FormData(form).get('companyCode') ?? '').trim(),
-				discord: String(new FormData(form).get('discord') ?? '').trim(),
-				currency: String(new FormData(form).get('currency') ?? ''),
-				delivery: String(new FormData(form).get('delivery') ?? 'Moria Station (MOR)'),
-				orderType: this.mode,
-				shipName: this.mode === 'ship' ? this.selectedShip : '',
-				components: Object.fromEntries(this.quantities),
-				remarks: String(new FormData(form).get('remarks') ?? '').trim(),
-				images: await Promise.all(files.map(file => this.fileAsDataUrl(file))),
-			};
-			const response = await fetch(ORDER_API_URL, {
-				method: 'POST',
-				headers: {'Content-Type': 'text/plain;charset=utf-8'},
-				body: JSON.stringify(data),
-			});
-			if (!response.ok) throw new Error('The order service could not accept the request.');
-			const result = await response.json();
-			if (!result.success || !result.orderId) throw new Error(result.message || 'The order could not be confirmed.');
-			this.orderId = String(result.orderId);
-			this.message = 'Your order was submitted successfully and has been received.';
+			const formData = new FormData(form);
+			const orderCount = this.mode === 'ship' ? this.shipQuantity : this.mode === 'screenshot' ? this.screenshotQuantity : 1;
+			const submittedIds: string[] = [];
+			for (let i = 0; i < orderCount; i++) {
+				const data = {
+					username: String(formData.get('username') ?? '').trim(),
+					companyCode: String(formData.get('companyCode') ?? '').trim(),
+					discord: String(formData.get('discord') ?? '').trim(),
+					currency: String(formData.get('currency') ?? ''),
+					delivery: String(formData.get('delivery') ?? 'Moria Station (MOR)'),
+					orderType: this.mode,
+					shipName: this.mode === 'ship' ? this.selectedShip : '',
+					components: Object.fromEntries(this.quantities),
+					remarks: String(formData.get('remarks') ?? '').trim(),
+					images: await Promise.all(files.map(file => this.fileAsDataUrl(file))),
+				};
+				const response = await fetch(ORDER_API_URL, {
+					method: 'POST',
+					headers: {'Content-Type': 'text/plain;charset=utf-8'},
+					body: JSON.stringify(data),
+				});
+				if (!response.ok) throw new Error('The order service could not accept the request.');
+				const result = await response.json();
+				if (!result.success || !result.orderId) throw new Error(result.message || 'The order could not be confirmed.');
+				submittedIds.push(String(result.orderId));
+				this.orderIds = [...submittedIds];
+			}
+			this.message = submittedIds.length === 1
+				? 'Your order was submitted successfully and has been received.'
+				: 'All ' + submittedIds.length + ' orders were submitted successfully and have been received.';
 			form.reset();
 			this.quantities = new Map();
 			this.selectedShip = '';
+			this.shipQuantity = 1;
+			this.screenshotQuantity = 1;
 		} catch (error) {
-			this.message = error instanceof Error ? error.message : 'Submission failed. Please try again.';
+			this.message = this.orderIds.length
+				? this.orderIds.length + ' order(s) were submitted before an error occurred. Order IDs: ' + this.orderIds.join(', ') + '. ' + (error instanceof Error ? error.message : 'The remaining submissions failed.')
+				: error instanceof Error ? error.message : 'Submission failed. Please try again.';
 		} finally {
 			this.busy = false;
 		}
