@@ -326,6 +326,11 @@ export class GTUTable extends LitElement {
 		<section>
 			${upgrades.map((upgrade) => this.renderKit(upgrade))}
 		</section>
+		<div class="information-actions">
+			<button type="button" @click=${this.addToOrder}>Add selected components to Order</button>
+			<button type="button" @click=${this.resetAll}>Reset all</button>
+		</div>
+		<p class="selection-note">Select a ship kit or adjust component quantities below, then add your selections to the Order section.</p>
 		<table>
 			<thead>
 				<tr>
@@ -391,6 +396,23 @@ export class GTUTable extends LitElement {
 		this.requestUpdate('count');
 	}
 
+	private addToOrder() {
+		if (!this.count.size) {
+			window.alert('Select a ship kit or at least one component first.');
+			return;
+		}
+		window.dispatchEvent(new CustomEvent('gtu-add-to-order', {
+			detail: {components: Object.fromEntries(this.count)},
+		}));
+		document.querySelector('#order')?.scrollIntoView({behavior: 'smooth'});
+	}
+
+	private resetAll() {
+		this.count.clear();
+		this.requestUpdate('count');
+		window.dispatchEvent(new CustomEvent('gtu-reset-all'));
+	}
+
 	static styles = css`
 		section {
 			display: grid;
@@ -434,6 +456,9 @@ export class GTUTable extends LitElement {
 			padding-right: 0;
 		}
 
+		.information-actions { display: flex; flex-wrap: wrap; gap: .75em; margin: 1em 0 .5em; }
+		.information-actions button { padding: .7em 1em; border: 1px solid #0af; border-radius: 4px; background: #123247; color: #eee; cursor: pointer; }
+		.selection-note { color: #bbb; }
 		input {
 			background-color: #111;
 			color: inherit;
@@ -472,6 +497,39 @@ class GTUOrder extends LitElement {
 	@property() private lookupMessage = '';
 	@property() private lookupBusy = false;
 	@property() private busy = false;
+
+	private readonly handleAddToOrder = (event: Event) => {
+		const detail = (event as CustomEvent<{components: Record<string, number>}>).detail;
+		this.mode = 'parts';
+		this.selectedShip = '';
+		this.quantities = new Map(Object.entries(detail.components) as [keyof typeof prices, number][]);
+		this.message = '';
+		this.orderIds = [];
+		this.requestUpdate();
+	};
+
+	private readonly handleResetAll = () => {
+		this.mode = 'ship';
+		this.selectedShip = '';
+		this.quantities = new Map();
+		this.shipQuantity = 1;
+		this.screenshotQuantity = 1;
+		this.message = '';
+		this.orderIds = [];
+		this.requestUpdate();
+	};
+
+	connectedCallback() {
+		super.connectedCallback();
+		window.addEventListener('gtu-add-to-order', this.handleAddToOrder);
+		window.addEventListener('gtu-reset-all', this.handleResetAll);
+	}
+
+	disconnectedCallback() {
+		window.removeEventListener('gtu-add-to-order', this.handleAddToOrder);
+		window.removeEventListener('gtu-reset-all', this.handleResetAll);
+		super.disconnectedCallback();
+	}
 
 	private get total() {
 		return [...this.quantities.entries()].reduce((sum, [code, qty]) => sum + prices[code] * qty, 0);
@@ -630,7 +688,7 @@ class GTUOrder extends LitElement {
 	protected render() {
 		const selectedKit = [...ships, ...upgrades].find(item => item.name === this.selectedShip);
 		return html`
-			<section class="order-panel">
+			<section class="order-panel" id="order-panel">
 				<h2>Place an Order</h2>
 				<p class="intro">Choose a pre-built ship, assemble a custom component order, or upload a screenshot of your desired build. All orders are reviewed before being added to the production schedule.</p>
 				<div class="order-modes" role="group" aria-label="Order type">
