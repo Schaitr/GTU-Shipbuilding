@@ -619,8 +619,8 @@ class GTUOrder extends LitElement {
 					<fieldset>
 						<legend>Customer details</legend>
 						<div class="form-grid">
-							<label>Username <span class="required">*</span><input name="username" required maxlength="80" autocomplete="username"></label>
-							<label>Company Code <span class="required">*</span><input name="companyCode" required maxlength="40"></label>
+							<label>Username <span class="required">*</span><input name="username" required maxlength="60" autocomplete="username"></label>
+							<label>Company Code <span class="required">*</span><input name="companyCode" required maxlength="30"></label>
 							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
 							<label>Preferred currency <span class="required">*</span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
 						</div>
@@ -652,7 +652,7 @@ class GTUOrder extends LitElement {
 							<fieldset>
 								<legend>Desired build screenshot</legend>
 								<label>Upload image(s) <span class="required">*</span><input name="buildImages" type="file" accept="image/*" multiple required></label>
-								<p class="muted">Image uploads are limited to 5 MB combined.</p>
+								<p class="muted">Image uploads are limited to 4 MB combined.</p>
 							</fieldset>
 						` : ''}
 					<fieldset>
