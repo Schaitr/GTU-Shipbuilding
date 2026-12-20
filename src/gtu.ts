@@ -706,7 +706,10 @@ class GTUOrder extends LitElement {
 
 	static styles = css`
 		.status-lookup { margin-top: 1.5em; padding-top: 1em; border-top: 1px solid #555; }
-		.status-lookup form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em 1.25em; align-items: end; }\n\t\t.status-lookup form label { min-width: 0; margin: 0; }\n\t\t.status-lookup form input { box-sizing: border-box; width: 100%; min-width: 0; }\n\t\t.status-lookup form button { grid-column: 1 / -1; justify-self: start; }
+		.status-lookup form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em 1.25em; align-items: end; }
+		.status-lookup form label { min-width: 0; margin: 0; }
+		.status-lookup form input { box-sizing: border-box; width: 100%; min-width: 0; }
+		.status-lookup form button { grid-column: 1 / -1; justify-self: start; }
 		.ship-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75em; margin: .75em 0 1em; }
 		.ship-card { display: grid; gap: .5em; padding: .75em; text-align: left; color: inherit; background: #181818; border: 1px solid #555; border-radius: 5px; cursor: pointer; }
 		.ship-card.selected { border-color: #0af; background: #123247; }
