@@ -433,11 +433,16 @@ export class GTUTable extends LitElement {
 }
 
 const gtuTable = document.querySelector<GTUTable>('gtu-table')!;
-if (document.location.hash.slice(1))
-	for (const param of document.location.hash.slice(1).split('&')) {
-		const [key, value] = param.split('=');
-		gtuTable.count.set(key as keyof typeof prices, Number(value));
-	};
+if (document.location.hash.slice(1)) {
+	const params = new URLSearchParams(document.location.hash.slice(1));
+	for (const [key, value] of params.entries()) {
+		if (!Object.prototype.hasOwnProperty.call(prices, key))
+			continue;
+		const quantity = Number(value);
+		if (Number.isSafeInteger(quantity) && quantity > 0)
+			gtuTable.count.set(key as keyof typeof prices, quantity);
+	}
+}
 
 function entries<T extends object>(obj: T) {
     return Object.entries(obj) as [keyof T, T[keyof T]][];
