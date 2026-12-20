@@ -58,280 +58,205 @@ const prices = {
 
 const ships: Kit[] = [
 	{
-		name: 'Enhanced large transport',
-		img: "Enhanced Large Transport.jpg",
-		description: "In addition to providing logistical flexibility, the Enhanced Large Transport comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
-		components: {
-			LHP: 94,
-			BR1: 1,
-			CQM: 1,
-			FSE: 1,
-			FFC: 1,
-			LCB: 1,
-			LFE: 2,
-			MFE: 2,
-			LFL: 1,
-			QCR: 1,
-			SFE: 1,
-			SSC: 128,
-			MSL: 1,
+			name: "Enhanced Large Transport (2kt/2km3 capacity)",
+			img: "Enhanced Large Transport.jpg",
+			description: "In addition to providing logistical flexibility, the Enhanced Large Transport comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
+			components: {
+				LHP: 94,
+				BR1: 1,
+				CQM: 1,
+				FSE: 1,
+				FFC: 1,
+				LCB: 1,
+				LFE: 2,
+				MFE: 2,
+				LFL: 1,
+				QCR: 1,
+				SFE: 1,
+				SSC: 128,
+				MSL: 1,
+			}
+		},
+	{
+			name: "Standard Large Transport (2kt/2km3 capacity)",
+			img: "Standard Large Transport.jpg",
+			description: "The standard large transport is built with flexibility in cargo types in mind, whether you intend to move large quantities of H2O or denser cargoes. Being equipped with Basic Hull Plates simplify your repairs.",
+			components: {
+				BHP: 90,
+				BR1: 1,
+				CQM: 1,
+				ENG: 1,
+				FFC: 1,
+				LCB: 1,
+				LFE: 2,
+				MFE: 1,
+				SFL: 1,
+				RCT: 1,
+				SFE: 2,
+				SSC: 121,
+				SSL: 1,
+			}
+		},
+	{
+			name: "Enhanced Heavy Freighter (3kt/1km3 capacity)",
+			img: "Enhanced Heavy Freighter.jpg",
+			description: "In addition to being the most efficient for hauling dense cargoes, the Enhanced Heavy Freighter comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
+			components: {
+				LHP: 68,
+				BR1: 1,
+				CQS: 1,
+				FSE: 1,
+				FFC: 1,
+				LFE: 1,
+				MFE: 2,
+				LFL: 1,
+				QCR: 1,
+				SFE: 1,
+				SSC: 78,
+				MSL: 1,
+				WCB: 1,
+			}
+		},
+	{
+			name: "Standard Heavy Freighter (3kt/1km3 capacity)",
+			img: "Standard Heavy Freighter.jpg",
+			description: "Heavy freighters are the most efficient for hauling dense metals and ores around the galaxy. Being equipped with Basic Hull Plates simplify your repairs.",
+			components: {
+				BHP: 64,
+				BR1: 1,
+				CQS: 1,
+				ENG: 1,
+				FFC: 1,
+				LFE: 1,
+				MFE: 1,
+				SFL: 1,
+				RCT: 1,
+				SFE: 2,
+				SSC: 71,
+				SSL: 1,
+				WCB: 1,
+			}
+		},
+	{
+			name: "Enhanced BEAST (5kt/5km3 capacity)",
+			img: "Enhanced BEAST.jpg",
+			description: "This enhanced BEAST comes equipped with Advanced STL engines and High-powered FTL drives, making it much faster than a normal BEAST. To protect its crew and more precious cargoes, the hull is equipped with Advanced Hull Plates.",
+			components: {
+				AEN: 1,
+				AHP: 159,
+				BR2: 1,
+				CQL: 1,
+				FFC: 1,
+				HCB: 1,
+				HPR: 1,
+				LFE: 5,
+				LFL: 1,
+				MFE: 2,
+				MSL: 1,
+				SFE: 2,
+				SSC: 284,
+			}
+		},
+	{
+			name: "Standard BEAST (5kt/5km3 capacity)",
+			img: "Standard BEAST.jpg",
+			description: "The BEAST provides the same flexibility in cargo types of a large transport but more than doubles the carrying capacity. To overcome the vast inertia of carrying so much cargo while still making its voyages economic, the BEAST is equipped with Fuel-saving Engines and \"Flash-charge\" FTL drives. Large FTL and medium STL fuel tanks provide enough fuel to power this massive BEAST. Being equipped with Basic Hull Plates simplify your repairs.",
+			components: {
+				BHP: 157,
+				BR1: 1,
+				CQL: 1,
+				FFC: 1,
+				FSE: 1,
+				HCB: 1,
+				LFE: 5,
+				LFL: 1,
+				MFE: 2,
+				MSL: 1,
+				QCR: 1,
+				SFE: 1,
+				SSC: 278,
+			}
+		},
+	{
+			name: "Enhanced Gas Carrier (1kt/3km3).",
+			img: "Enhanced Gas Carrier.jpg",
+			description: "Besides being good at hauling light gases, the Enhanced Gas Carrier comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
+			components: {FFC: 1, FSE: 1, LFE: 3, MFE: 2, QCR: 1, SFE: 1, VCB: 1, MSL: 1, LFL: 1, LHP: 117, SSC: 178, BR1: 1, CQL: 1}
+		},
+	{
+			name: "Standard Gas Carrier (1kt/3km3).",
+			img: "Standard Gas Carrier.jpg",
+			description: "Gas carriers make hauling gases like Helium or Hydrogen in large quantities easy. Being equipped with Basic Hull Plates simplify your repairs.",
+			components: {FFC: 1, ENG: 1, LFE: 3, MFE: 1, RCT: 1, SFE: 2, VCB: 1, SSL: 1, SFL: 1, BHP: 114, SSC: 171, BR1: 1, CQL: 1}
+		},
+	{
+			name: "Firefly FTL Courier (100t/100m3 capacity)",
+			img: "Firefly FTL Courier.jpg",
+			description: "Sometimes small packages need to get places fast. The Firefly FTL courier is designed to move small cargoes over any distance at mind-blowing speeds. With Fuel-efficient STL engines, \"Flash-charge\" FTL drives and Advanced High-G Seats, the Firefly will get important packages to any destination faster than any other production FTL ships. Advanced Hull Plates provide some protection for the crew, though that may not be the most important consideration when packages need to be delivered urgently.",
+			components: {
+				AGS: 1,
+				BR1: 1,
+				CQT: 1,
+				FFC: 1,
+				FSE: 1,
+				LFL: 1,
+				MFE: 2,
+				QCR: 1,
+				RHP: 34,
+				SFE: 1,
+				SSC: 27,
+				SSL: 1,
+				TCB: 1,
+			}
+		},
+	{
+			name: "[STL-only] Gateway Large Transport (2kt/2km3 capacity)",
+			img: "[STL-only] Gateway Large Transport.jpg",
+			description: "Based on a standard large transport build with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway Large Transport specialises in moving cargoes through gateways or within the same system.",
+			components: {FSE: 1, LCB: 1, SSL: 1, BHP: 87, SSC: 115, BRS: 1, CQM: 1}
+		},
+	{
+			name: "[STL-only] Gateway Heavy Freighter (3kt/1km3 capacity)",
+			img: "[STL-only] Gateway Heavy Freighter.jpg",
+			description: "Based on a standard heavy freighter build with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway Heavy Freighter specialises in moving cargoes through gateways or within the same system.",
+			components: {FSE: 1, WCB: 1, SSL: 1, BHP: 60, SSC: 65, BRS: 1, CQS: 1}
+		},
+	{
+			name: "[STL-only] Gateway BEAST (5kt/5km3 capacity)",
+			img: "[STL-only] Gateway BEAST.jpg",
+			description: "Based on a standard BEAST with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway BEAST specialises in moving cargoes through gateways or within the same system.",
+			components: {FSE: 1, HCB: 1, SSL: 1, BHP: 152, SSC: 265, BRS: 1, CQL: 1}
+		},
+	{
+			name: "[STL-only] Courier Shuttle (500t/500m3 capacity)",
+			img: "[STL-only] Courier.jpg",
+			description: "Equipped with Fuel-efficient STL Engines and Advanced High-G Seats, this high speed STL-only courier shuttle is designed to quickly move cargo within the same system. The Advanced Hull Plates add protection against in-system micrometeoroids.",
+			components: {
+				AGS: 1,
+				BRS: 1,
+				CQT: 1,
+				FSE: 1,
+				RHP: 43,
+				SCB: 1,
+				SSC: 40,
+				SSL: 1,
+			}
+		},
+	{
+			name: "[STL-only] Economy Shuttle (500t/500m3 capacity)",
+			img: "[STL-only] Economy Courier.jpg",
+			description: "This ship is equipped with a Glass-based Engine and can only shift cargo within the same system, but is the cheapest ship offered. While slow, it is a good addition to any new fleets and frees up your FTL-capable ships for galactic trading voyages.",
+			components: {
+				BRS: 1,
+				CQT: 1,
+				GEN: 1,
+				LHP: 43,
+				SCB: 1,
+				SSC: 40,
+				SSL: 1,
+			}
 		}
-	},
-	{
-		name: 'Expedition large transport',
-		img: "Expedition Large Transport.jpg",
-		components: {
-			BR1: 1,
-			CQL: 1,
-			FFC: 1,
-			FSE: 1,
-			LCB: 1,
-			LFE: 2,
-			LFL: 1,
-			LSL: 1,
-			MFE: 3,
-			QCR: 1,
-			RDL: 1,
-			RHP: 100,
-			SFE: 1,
-			SSC: 142,
-			STS: 1,
-		}
-	},
-	{
-		name: 'Standard large transport',
-		img: "Standard Large Transport.jpg",
-		description: "The standard large transport is built with flexibility in cargo types in mind, whether you intend to move large quantities of H2O or denser cargoes. Being equipped with Basic Hull Plates simplify your repairs.",
-		components: {
-			BHP: 90,
-			BR1: 1,
-			CQM: 1,
-			ENG: 1,
-			FFC: 1,
-			LCB: 1,
-			LFE: 2,
-			MFE: 1,
-			SFL: 1,
-			RCT: 1,
-			SFE: 2,
-			SSC: 121,
-			SSL: 1,
-		}
-	},
-	{
-		name: 'Enhanced heavy freighter',
-		img: "Enhanced Heavy Freighter.jpg",
-		description: "In addition to being the most efficient for hauling dense cargoes, the Enhanced Heavy Freighter comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
-		components: {
-			LHP: 68,
-			BR1: 1,
-			CQS: 1,
-			FSE: 1,
-			FFC: 1,
-			LFE: 1,
-			MFE: 2,
-			LFL: 1,
-			QCR: 1,
-			SFE: 1,
-			SSC: 78,
-			MSL: 1,
-			WCB: 1,
-		}
-	},
-	{
-		name: 'Standard heavy freighter',
-		img: "Standard Heavy Freighter.jpg",
-		description: "Heavy freighters are the most efficient for hauling dense metals and ores around the galaxy. Being equipped with Basic Hull Plates simplify your repairs.",
-		components: {
-			BHP: 64,
-			BR1: 1,
-			CQS: 1,
-			ENG: 1,
-			FFC: 1,
-			LFE: 1,
-			MFE: 1,
-			SFL: 1,
-			RCT: 1,
-			SFE: 2,
-			SSC: 71,
-			SSL: 1,
-			WCB: 1,
-		}
-	},
-	{
-		name: 'Enhanced BEAST',
-		img: "Enhanced BEAST.jpg",
-		description: "This enhanced BEAST comes equipped with Advanced STL engines and High-powered FTL drives, making it much faster than a normal BEAST. To protect its crew and more precious cargoes, the hull is equipped with Advanced Hull Plates.",
-		components: {
-			AEN: 1,
-			AHP: 159,
-			BR2: 1,
-			CQL: 1,
-			FFC: 1,
-			HCB: 1,
-			HPR: 1,
-			LFE: 5,
-			LFL: 1,
-			MFE: 2,
-			MSL: 1,
-			SFE: 2,
-			SSC: 284,
-		}
-	},
-	{
-		name: 'Standard BEAST',
-		img: "Standard BEAST.jpg",
-		description: "The BEAST provides the same flexibility in cargo types of a large transport but more than doubles the carrying capacity. To overcome the vast inertia of carrying so much cargo while still making its voyages economic, the BEAST is equipped with Fuel-saving Engines and \"Flash-charge\" FTL drives. Large FTL and medium STL fuel tanks provide enough fuel to power this massive BEAST. Being equipped with Basic Hull Plates simplify your repairs.",
-		components: {
-			BHP: 157,
-			BR1: 1,
-			CQL: 1,
-			FFC: 1,
-			FSE: 1,
-			HCB: 1,
-			LFE: 5,
-			LFL: 1,
-			MFE: 2,
-			MSL: 1,
-			QCR: 1,
-			SFE: 1,
-			SSC: 278,
-		}
-	},
-	{
-		name: 'Firefly FTL courier',
-		img: "Firefly FTL Courier.jpg",
-		description: "Sometimes small packages need to get places fast. The Firefly FTL courier is designed to move small cargoes over any distance at mind-blowing speeds. With Fuel-efficient STL engines, \"Flash-charge\" FTL drives and Advanced High-G Seats, the Firefly will get important packages to any destination faster than any other production FTL ships. Advanced Hull Plates provide some protection for the crew, though that may not be the most important consideration when packages need to be delivered urgently.",
-		components: {
-			AGS: 1,
-			BR1: 1,
-			CQT: 1,
-			FFC: 1,
-			FSE: 1,
-			LFL: 1,
-			MFE: 2,
-			QCR: 1,
-			RHP: 34,
-			SFE: 1,
-			SSC: 27,
-			SSL: 1,
-			TCB: 1,
-		}
-	},
-	{
-		name: 'Voyager deep space explorer',
-		img: 'voyager_deep_space_explorer.jpg',
-		components: {
-			BR1: 1,
-			CQT: 1,
-			FFC: 1,
-			FSE: 1,
-			LFL: 1,
-			LHP: 34,
-			MFE: 2,
-			QCR: 1,
-			RDL: 1,
-			SFE: 1,
-			SSC: 27,
-			SSL: 1,
-			STS: 1,
-			TCB: 1,
-		}
-	},
-	{
-		name: 'STL-only courier shuttle',
-		img: "[STL-only] Courier.jpg",
-		description: "Equipped with Fuel-efficient STL Engines and Advanced High-G Seats, this high speed STL-only courier shuttle is designed to quickly move cargo within the same system. The Advanced Hull Plates add protection against in-system micrometeoroids.",
-		components: {
-			AGS: 1,
-			BRS: 1,
-			CQT: 1,
-			FSE: 1,
-			RHP: 43,
-			SCB: 1,
-			SSC: 40,
-			SSL: 1,
-		}
-	},
-	{
-		name: 'STL-only economy shuttle',
-		img: "[STL-only] Economy Courier.jpg",
-		description: "This ship is equipped with a Glass-based Engine and can only shift cargo within the same system, but is the cheapest ship offered. While slow, it is a good addition to any new fleets and frees up your FTL-capable ships for galactic trading voyages.",
-		components: {
-			BRS: 1,
-			CQT: 1,
-			GEN: 1,
-			LHP: 43,
-			SCB: 1,
-			SSC: 40,
-			SSL: 1,
-		}
-	},
-	{
-		name: "Enhanced Gas Carrier",
-		img: "Enhanced Gas Carrier.jpg",
-		description: "Besides being good at hauling light gases, the Enhanced Gas Carrier comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
-		components: {FFC: 1, FSE: 1, LFE: 3, MFE: 2, QCR: 1, SFE: 1, VCB: 1, MSL: 1, LFL: 1, LHP: 117, SSC: 178, BR1: 1, CQL: 1}
-	},
-	{
-		name: "Standard Gas Carrier",
-		img: "Standard Gas Carrier.jpg",
-		description: "Gas carriers make hauling gases like Helium or Hydrogen in large quantities easy. Being equipped with Basic Hull Plates simplify your repairs.",
-		components: {FFC: 1, ENG: 1, LFE: 3, MFE: 1, RCT: 1, SFE: 2, VCB: 1, SSL: 1, SFL: 1, BHP: 114, SSC: 171, BR1: 1, CQL: 1}
-	},
-	{
-		name: "STL-only Gateway Large Transport",
-		img: "[STL-only] Gateway Large Transport.jpg",
-		description: "Based on a standard large transport build with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway Large Transport specialises in moving cargoes through gateways or within the same system.",
-		components: {FSE: 1, LCB: 1, SSL: 1, BHP: 87, SSC: 115, BRS: 1, CQM: 1}
-	},
-	{
-		name: "STL-only Gateway Heavy Freighter",
-		img: "[STL-only] Gateway Heavy Freighter.jpg",
-		description: "Based on a standard heavy freighter build with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway Heavy Freighter specialises in moving cargoes through gateways or within the same system.",
-		components: {FSE: 1, WCB: 1, SSL: 1, BHP: 60, SSC: 65, BRS: 1, CQS: 1}
-	},
-	{
-		name: "STL-only Gateway BEAST",
-		img: "[STL-only] Gateway BEAST.jpg",
-		description: "Based on a standard BEAST with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway BEAST specialises in moving cargoes through gateways or within the same system.",
-		components: {FSE: 1, HCB: 1, SSL: 1, BHP: 152, SSC: 265, BRS: 1, CQL: 1}
-	}
 ];
-const upgrades: Kit[] = [
-	{
-		name: 'WCB starter ship upgrade',
-		img: 'wcb_upgrade.jpg',
-		components: {
-			BHP: 16,
-			LFE: 1,
-			SSC: 25,
-			WCB: 1,
-		}
-	},
-	{
-		name: 'MCB starter ship upgrade',
-		img: 'mcb_upgrade.jpg',
-		components: {
-			BHP: 16,
-			LFE: 1,
-			MCB: 1,
-			SSC: 25,
-		}
-	},
-	{
-		name: 'LCB starter ship upgrade',
-		img: 'lcb_upgrade.jpg',
-		components: {
-			BHP: 42,
-			CQM: 1,
-			LFE: 2,
-			LCB: 1,
-			SSC: 75,
-		}
-	},
-]
-
 interface Kit {
 	name: string,
 	img: string,
@@ -361,10 +286,6 @@ export class GTUTable extends LitElement {
 		<h2>Ship kits</h2>
 		<section>
 			${ships.map((upgrade) => this.renderKit(upgrade))}
-		</section>
-		<h2>Upgrade kits</h2>
-		<section>
-			${upgrades.map((upgrade) => this.renderKit(upgrade))}
 		</section>
 		<div class="information-actions">
 			<button type="button" @click=${this.addToOrder}>Add selected components to Order</button>
@@ -591,7 +512,7 @@ class GTUOrder extends LitElement {
 
 	private chooseShip(name: string) {
 		this.selectedShip = name;
-		const kit = [...ships, ...upgrades].find(item => item.name === name);
+		const kit = ships.find(item => item.name === name);
 		this.quantities = new Map(Object.entries(kit?.components ?? {}) as [keyof typeof prices, number][]);
 		this.requestUpdate();
 	}
