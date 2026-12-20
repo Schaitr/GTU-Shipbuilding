@@ -32,3 +32,9 @@ h1 {
 a {
 	color: #0af;
 }
+
+
+.site-navigation { display: flex; flex-wrap: wrap; gap: .75em; margin: 1em 0 2em; }
+.site-navigation a { display: inline-block; padding: .75em 1em; border: 1px solid #0af; border-radius: 4px; background: #123247; color: #eee; text-decoration: none; }
+#information, #order { scroll-margin-top: 1em; }
+#information > p { color: #bbb; line-height: 1.5; }
