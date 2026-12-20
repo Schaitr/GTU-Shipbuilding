@@ -713,7 +713,7 @@ class GTUOrder extends LitElement {
 		.ship-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75em; margin: .75em 0 1em; }
 		.ship-card { display: grid; gap: .5em; padding: .75em; text-align: left; color: inherit; background: #181818; border: 1px solid #555; border-radius: 5px; cursor: pointer; }
 		.ship-card.selected { border-color: #0af; background: #123247; }
-		.ship-card img { display: block; width: 100%; height: 130px; object-fit: contain; }
+		.ship-card img { display: block; width: 260px; max-width: 100%; height: auto; object-fit: contain; }
 		.field-label { display: inline; }
 		.order-panel { margin: 2em 0; padding: 1.25em; border: 1px solid #555; border-radius: 8px; background: #111c; }
 		h2 { margin-top: 0; }
