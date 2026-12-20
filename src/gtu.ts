@@ -159,7 +159,7 @@ const ships: Kit[] = [
 		},
 	{
 			name: "Standard BEAST (5kt/5km3 capacity)",
-			img: "Standard BEAST.jpg",
+			img: "standard_beast.jpg",
 			description: "The BEAST provides the same flexibility in cargo types of a large transport but more than doubles the carrying capacity. To overcome the vast inertia of carrying so much cargo while still making its voyages economic, the BEAST is equipped with Fuel-saving Engines and \"Flash-charge\" FTL drives. Large FTL and medium STL fuel tanks provide enough fuel to power this massive BEAST. Being equipped with Basic Hull Plates simplify your repairs.",
 			components: {
 				BHP: 157,
