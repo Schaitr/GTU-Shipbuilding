@@ -693,7 +693,29 @@ class GTUOrder extends LitElement {
 		.order-modes button.active { border-color: #0af; background: #123247; }
 		fieldset { margin: 1em 0; padding: 1em; border: 1px solid #444; border-radius: 5px; }
 		legend { padding: 0 .4em; font-weight: bold; }
-		.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1em; }
+		.form-grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			column-gap: 1.25em;
+			row-gap: 1em;
+			align-items: start;
+		}
+		.form-grid > label {
+			min-width: 0;
+			margin: 0;
+		}
+		.form-grid input,
+		.form-grid select {
+			width: 100%;
+			min-width: 0;
+			box-sizing: border-box;
+		}
+		@media (max-width: 760px) {
+			.form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		}
+		@media (max-width: 520px) {
+			.form-grid { grid-template-columns: minmax(0, 1fr); }
+		}
 		form label { display: grid; gap: .4em; margin: .5em 0; }
 		form input:not([type=file]), form select, form textarea { width: 100%; min-width: 0; padding: .6em; color: #eee; background: #151515; border: 1px solid #666; border-radius: 3px; }
 		.required { color: #ff9a75; }
