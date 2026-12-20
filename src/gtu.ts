@@ -477,6 +477,11 @@ class GTUOrder extends LitElement {
 		return [...this.quantities.entries()].reduce((sum, [code, qty]) => sum + prices[code] * qty, 0);
 	}
 
+	private get grandTotal() {
+		if (this.mode === 'screenshot') return null;
+		return this.total * (this.mode === 'ship' ? this.shipQuantity : 1);
+	}
+
 	private chooseMode(mode: 'ship' | 'parts' | 'screenshot') {
 		this.mode = mode;
 		this.message = '';
@@ -685,7 +690,8 @@ class GTUOrder extends LitElement {
 						<p class="muted">Delivery to any location other than Moria Station (MOR) is subject to an additional delivery charge and the shipbuilder's shipping schedule. Please specify your requested delivery location in the remarks.</p>
 						<label>Additional instructions <textarea name="remarks" rows="3" maxlength="1500" placeholder="Optional notes or delivery details"></textarea></label>
 					</fieldset>
-					<div class="estimate"><span>Estimated component total</span><strong>${fmt.format(this.total)} ${(document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? ''}</strong></div>
+					<div class="estimate"><span>Estimated component total (per ship/build)</span><strong>${fmt.format(this.total)} ${(document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? ''}</strong></div>
+					<div class="estimate grand-total"><span>Grand total${this.mode === 'ship' ? ' (' + this.shipQuantity + ' ships)' : this.mode === 'parts' ? '' : ' (quote required)'}</span><strong>${this.grandTotal === null ? 'To be determined' : fmt.format(this.grandTotal) + ' ' + ((document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? '')}</strong></div>
 					<p class="muted">This is an estimate based on the website's listed component prices. Final pricing is confirmed during review.</p>
 					<button class="submit-order" type="submit" ?disabled=${this.busy || !ORDER_API_URL}>${this.busy ? 'Submitting…' : 'Submit order'}</button>
 					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
