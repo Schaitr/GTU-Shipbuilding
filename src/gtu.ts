@@ -649,7 +649,7 @@ class GTUOrder extends LitElement {
 	}
 
 	protected render() {
-		const selectedKit = [...ships, ...upgrades].find(item => item.name === this.selectedShip);
+		const selectedKit = ships.find(item => item.name === this.selectedShip);
 		return html`
 			<section class="order-panel" id="order-panel">
 				<h2>Place an Order</h2>
@@ -676,7 +676,7 @@ class GTUOrder extends LitElement {
 							<fieldset>
 								<legend>Choose a pre-built ship</legend>
 								<div class="ship-cards">
-									${[...ships, ...upgrades].map(ship => html`
+									${ships.map(ship => html`
 										<button type="button" class="ship-card ${this.selectedShip === ship.name ? 'selected' : ''}" aria-pressed=${this.selectedShip === ship.name} @click=${() => this.chooseShip(ship.name)}>
 											<img src=${'imgs/' + ship.img} alt="">
 											<strong>${ship.name}</strong>
