@@ -525,6 +525,20 @@ class GTUOrder extends LitElement {
 		this.requestUpdate();
 	}
 
+	private populateFromInformation() {
+		const selected = new Map(gtuTable.count);
+		if (!selected.size) {
+			window.alert('No components are selected in the Information section yet.');
+			return;
+		}
+		this.quantities = selected;
+		this.mode = 'parts';
+		this.selectedShip = '';
+		this.message = '';
+		this.orderIds = [];
+		this.requestUpdate();
+	}
+
 	private updateQuantity(event: Event, code: keyof typeof prices) {
 		const input = event.target as HTMLInputElement;
 		const quantity = Math.max(0, Math.floor(input.valueAsNumber || 0));
@@ -660,18 +674,6 @@ class GTUOrder extends LitElement {
 					<button type="button" class=${this.mode === 'screenshot' ? 'active' : ''} @click=${() => this.chooseMode('screenshot')}>Upload build screenshot</button>
 				</div>
 				<form @submit=${this.submit}>
-					<fieldset>
-						<legend>Customer details</legend>
-						<div class="form-grid">
-							<label><span class="field-label">Username <span class="required">*</span></span><input name="username" required maxlength="60" autocomplete="username"></label>
-							<label><span class="field-label">Company Code <span class="required">*</span></span><input name="companyCode" required minlength="1" maxlength="4" title="Company Code must be between 1 and 4 characters."></label>
-							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
-						</div>
-					</fieldset>
-					<fieldset>
-						<legend>Preferred currency</legend>
-						<label class="currency-field"><span class="field-label">Preferred currency <span class="required">*</span></span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
-					</fieldset>
 					${this.mode === 'ship' ? html`
 							<fieldset>
 								<legend>Choose a pre-built ship</legend>
@@ -690,6 +692,7 @@ class GTUOrder extends LitElement {
 					${this.mode === 'parts' ? html`
 							<fieldset>
 								<legend>Choose components and quantities</legend>
+								<button type="button" class="import-components" @click=${this.populateFromInformation}>Use components selected in Information</button>
 								<div class="component-list">
 									${entries(prices).map(([code, price]) => html`
 										<label class="component-row"><span>${code}<small>${fmt.format(price)} each</small></span><input aria-label=${'Quantity of ' + code} type="number" min="0" step="1" .value=${String(this.quantities.get(code) ?? '')} @input=${(e: Event) => this.updateQuantity(e, code)}></label>
@@ -710,6 +713,18 @@ class GTUOrder extends LitElement {
 						<label>Delivery preference <select name="delivery"><option value="Moria Station (MOR)">Moria Station (MOR)</option><option value="Other location (subject to delivery charge and shipbuilder schedule)">Other location (subject to delivery charge and shipbuilder's shipping schedule)</option></select></label>
 						<p class="muted">Delivery to any location other than Moria Station (MOR) is subject to an additional delivery charge and the shipbuilder's shipping schedule. Please specify your requested delivery location in the remarks.</p>
 						<label>Additional instructions <textarea name="remarks" rows="3" maxlength="1500" placeholder="Optional notes or delivery details"></textarea></label>
+					</fieldset>
+					<fieldset>
+						<legend>Customer details</legend>
+						<div class="form-grid">
+							<label><span class="field-label">Username <span class="required">*</span></span><input name="username" required maxlength="60" autocomplete="username"></label>
+							<label><span class="field-label">Company Code <span class="required">*</span></span><input name="companyCode" required minlength="1" maxlength="4" title="Company Code must be between 1 and 4 characters."></label>
+							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
+						</div>
+					</fieldset>
+					<fieldset>
+						<legend>Preferred currency</legend>
+						<label class="currency-field"><span class="field-label">Preferred currency <span class="required">*</span></span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
 					</fieldset>
 					<div class="estimate"><span>Total costs for components (per ship)</span><strong>${fmt.format(this.total)} ${(document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? ''}</strong></div>
 					<div class="estimate grand-total"><span>Grand total${this.mode === 'ship' ? ' (' + this.shipQuantity + ' ships)' : this.mode === 'parts' ? '' : ' (quote required)'}</span><strong>${this.grandTotal === null ? 'To be determined' : fmt.format(this.grandTotal) + ' ' + ((document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? '')}</strong></div>
