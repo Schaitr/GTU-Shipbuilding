@@ -465,8 +465,10 @@ class GTUOrder extends LitElement {
 	@property() private mode: 'ship' | 'parts' | 'screenshot' = 'ship';
 	@property() private selectedShip = '';
 	@property() private quantities = new Map<keyof typeof prices, number>();
+	@property() private shipQuantity = 1;
+	@property() private screenshotQuantity = 1;
 	@property() private message = '';
-	@property() private orderId = '';
+	@property() private orderIds: string[] = [];
 	@property() private lookupMessage = '';
 	@property() private lookupBusy = false;
 	@property() private busy = false;
@@ -478,7 +480,7 @@ class GTUOrder extends LitElement {
 	private chooseMode(mode: 'ship' | 'parts' | 'screenshot') {
 		this.mode = mode;
 		this.message = '';
-		this.orderId = '';
+		this.orderIds = [];
 		this.requestUpdate();
 	}
 
@@ -486,6 +488,14 @@ class GTUOrder extends LitElement {
 		this.selectedShip = name;
 		const kit = [...ships, ...upgrades].find(item => item.name === name);
 		this.quantities = new Map(Object.entries(kit?.components ?? {}) as [keyof typeof prices, number][]);
+		this.requestUpdate();
+	}
+
+	private updateOrderQuantity(event: Event, mode: 'ship' | 'screenshot') {
+		const input = event.target as HTMLInputElement;
+		const quantity = Math.min(5, Math.max(1, Math.floor(input.valueAsNumber || 1)));
+		if (mode === 'ship') this.shipQuantity = quantity;
+		else this.screenshotQuantity = quantity;
 		this.requestUpdate();
 	}
 
@@ -511,7 +521,7 @@ class GTUOrder extends LitElement {
 	private async submit(event: SubmitEvent) {
 		event.preventDefault();
 		this.message = '';
-		this.orderId = '';
+		this.orderIds = [];
 		const form = event.currentTarget as HTMLFormElement;
 		if (!form.reportValidity()) return;
 		if (!ORDER_API_URL) {
@@ -541,33 +551,45 @@ class GTUOrder extends LitElement {
 		}
 		this.busy = true;
 		try {
-			const data = {
-				username: String(new FormData(form).get('username') ?? '').trim(),
-				companyCode: String(new FormData(form).get('companyCode') ?? '').trim(),
-				discord: String(new FormData(form).get('discord') ?? '').trim(),
-				currency: String(new FormData(form).get('currency') ?? ''),
-				delivery: String(new FormData(form).get('delivery') ?? 'Moria Station (MOR)'),
-				orderType: this.mode,
-				shipName: this.mode === 'ship' ? this.selectedShip : '',
-				components: Object.fromEntries(this.quantities),
-				remarks: String(new FormData(form).get('remarks') ?? '').trim(),
-				images: await Promise.all(files.map(file => this.fileAsDataUrl(file))),
-			};
-			const response = await fetch(ORDER_API_URL, {
-				method: 'POST',
-				headers: {'Content-Type': 'text/plain;charset=utf-8'},
-				body: JSON.stringify(data),
-			});
-			if (!response.ok) throw new Error('The order service could not accept the request.');
-			const result = await response.json();
-			if (!result.success || !result.orderId) throw new Error(result.message || 'The order could not be confirmed.');
-			this.orderId = String(result.orderId);
-			this.message = 'Your order was submitted successfully and has been received.';
+			const formData = new FormData(form);
+			const orderCount = this.mode === 'ship' ? this.shipQuantity : this.mode === 'screenshot' ? this.screenshotQuantity : 1;
+			const submittedIds: string[] = [];
+			for (let i = 0; i < orderCount; i++) {
+				const data = {
+					username: String(formData.get('username') ?? '').trim(),
+					companyCode: String(formData.get('companyCode') ?? '').trim(),
+					discord: String(formData.get('discord') ?? '').trim(),
+					currency: String(formData.get('currency') ?? ''),
+					delivery: String(formData.get('delivery') ?? 'Moria Station (MOR)'),
+					orderType: this.mode,
+					shipName: this.mode === 'ship' ? this.selectedShip : '',
+					components: Object.fromEntries(this.quantities),
+					remarks: String(formData.get('remarks') ?? '').trim(),
+					images: await Promise.all(files.map(file => this.fileAsDataUrl(file))),
+				};
+				const response = await fetch(ORDER_API_URL, {
+					method: 'POST',
+					headers: {'Content-Type': 'text/plain;charset=utf-8'},
+					body: JSON.stringify(data),
+				});
+				if (!response.ok) throw new Error('The order service could not accept the request.');
+				const result = await response.json();
+				if (!result.success || !result.orderId) throw new Error(result.message || 'The order could not be confirmed.');
+				submittedIds.push(String(result.orderId));
+				this.orderIds = [...submittedIds];
+			}
+			this.message = submittedIds.length === 1
+				? 'Your order was submitted successfully and has been received.'
+				: 'All ' + submittedIds.length + ' orders were submitted successfully and have been received.';
 			form.reset();
 			this.quantities = new Map();
 			this.selectedShip = '';
+			this.shipQuantity = 1;
+			this.screenshotQuantity = 1;
 		} catch (error) {
-			this.message = error instanceof Error ? error.message : 'Submission failed. Please try again.';
+			this.message = this.orderIds.length
+				? this.orderIds.length + ' order(s) were submitted before an error occurred. Order IDs: ' + this.orderIds.join(', ') + '. ' + (error instanceof Error ? error.message : 'The remaining submissions failed.')
+				: error instanceof Error ? error.message : 'Submission failed. Please try again.';
 		} finally {
 			this.busy = false;
 		}
@@ -615,26 +637,28 @@ class GTUOrder extends LitElement {
 					<fieldset>
 						<legend>Customer details</legend>
 						<div class="form-grid">
-							<label>Username <span class="required">*</span><input name="username" required maxlength="60" autocomplete="username"></label>
-							<label>Company Code <span class="required">*</span><input name="companyCode" required minlength="1" maxlength="4" title="Company Code must be between 1 and 4 characters."></label>
+							<label><span class="field-label">Username <span class="required">*</span></span><input name="username" required maxlength="60" autocomplete="username"></label>
+							<label><span class="field-label">Company Code <span class="required">*</span></span><input name="companyCode" required minlength="1" maxlength="4" title="Company Code must be between 1 and 4 characters."></label>
 							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
 						</div>
 					</fieldset>
 					<fieldset>
 						<legend>Preferred currency</legend>
-						<label class="currency-field">Preferred currency <span class="required">*</span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
+						<label class="currency-field"><span class="field-label">Preferred currency <span class="required">*</span></span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
 					</fieldset>
 					${this.mode === 'ship' ? html`
 							<fieldset>
 								<legend>Choose a pre-built ship</legend>
-								<label>Ship design <span class="required">*</span>
-									<select .value=${this.selectedShip} @change=${(e: Event) => this.chooseShip((e.target as HTMLSelectElement).value)}>
-										<option value="">Select a ship</option>
-										${ships.map(ship => html`<option value=${ship.name}>${ship.name}</option>`)}
-										${upgrades.map(ship => html`<option value=${ship.name}>${ship.name}</option>`)}
-									</select>
-								</label>
-								${selectedKit ? html`<p class="muted">Selected: ${selectedKit.name}. Component list and estimate are shown below.</p>` : ''}
+								<div class="ship-cards">
+									${[...ships, ...upgrades].map(ship => html`
+										<button type="button" class="ship-card ${this.selectedShip === ship.name ? 'selected' : ''}" aria-pressed=${this.selectedShip === ship.name} @click=${() => this.chooseShip(ship.name)}>
+											<img src=${'imgs/' + ship.img} alt="">
+											<strong>${ship.name}</strong>
+										</button>
+									`)}
+								</div>
+								<label><span class="field-label">Number of ships <span class="required">*</span></span><input type="number" min="1" max="5" step="1" .value=${String(this.shipQuantity)} @input=${(e: Event) => this.updateOrderQuantity(e, 'ship')}></label>
+								${selectedKit ? html`<p class="muted">Selected: ${selectedKit.name}. Each ship will receive its own Order ID.</p>` : ''}
 							</fieldset>
 						` : ''}
 					${this.mode === 'parts' ? html`
@@ -650,8 +674,9 @@ class GTUOrder extends LitElement {
 					${this.mode === 'screenshot' ? html`
 							<fieldset>
 								<legend>Desired build screenshot</legend>
-								<label>Upload image(s) <span class="required">*</span><input name="buildImages" type="file" accept="image/*" multiple required></label>
-								<p class="muted">Image uploads are limited to 4 MB combined.</p>
+								<label><span class="field-label">Number of ships <span class="required">*</span></span><input type="number" min="1" max="5" step="1" .value=${String(this.screenshotQuantity)} @input=${(e: Event) => this.updateOrderQuantity(e, 'screenshot')}></label>
+								<label><span class="field-label">Upload image(s) <span class="required">*</span></span><input name="buildImages" type="file" accept="image/*" multiple required></label>
+								<p class="muted">Image uploads are limited to 4 MB combined. Each ship will receive its own Order ID.</p>
 							</fieldset>
 						` : ''}
 					<fieldset>
@@ -664,7 +689,7 @@ class GTUOrder extends LitElement {
 					<p class="muted">This is an estimate based on the website's listed component prices. Final pricing is confirmed during review.</p>
 					<button class="submit-order" type="submit" ?disabled=${this.busy || !ORDER_API_URL}>${this.busy ? 'Submitting…' : 'Submit order'}</button>
 					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
-					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Order Received</p><p class="muted">Save your Order ID. You will need it to check this order's status later.</p>` : ''}</div>` : ''}
+					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderIds.length ? html`${this.orderIds.map(id => html`<p><strong>Order ID: ${id}</strong></p>`)}<p>Status: Order Received</p><p class="muted">Save each Order ID. You will need it to check each order's status later.</p>` : ''}</div>` : ''}
 				</form>
 				<div class="status-lookup">
 					<h3>Check an existing order</h3>
@@ -681,7 +706,15 @@ class GTUOrder extends LitElement {
 
 	static styles = css`
 		.status-lookup { margin-top: 1.5em; padding-top: 1em; border-top: 1px solid #555; }
-		.status-lookup form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em 1.25em; align-items: end; }\n\t\t.status-lookup form label { min-width: 0; margin: 0; }\n\t\t.status-lookup form input { box-sizing: border-box; width: 100%; min-width: 0; }\n\t\t.status-lookup form button { grid-column: 1 / -1; justify-self: start; }
+		.status-lookup form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em 1.25em; align-items: end; }
+		.status-lookup form label { min-width: 0; margin: 0; }
+		.status-lookup form input { box-sizing: border-box; width: 100%; min-width: 0; }
+		.status-lookup form button { grid-column: 1 / -1; justify-self: start; }
+		.ship-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75em; margin: .75em 0 1em; }
+		.ship-card { display: grid; gap: .5em; padding: .75em; text-align: left; color: inherit; background: #181818; border: 1px solid #555; border-radius: 5px; cursor: pointer; }
+		.ship-card.selected { border-color: #0af; background: #123247; }
+		.ship-card img { display: block; width: 100%; height: 130px; object-fit: contain; }
+		.field-label { display: inline; }
 		.order-panel { margin: 2em 0; padding: 1.25em; border: 1px solid #555; border-radius: 8px; background: #111c; }
 		h2 { margin-top: 0; }
 		.intro, .muted { color: #bbb; line-height: 1.5; }
