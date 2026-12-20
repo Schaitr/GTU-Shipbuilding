@@ -716,10 +716,11 @@ class GTUOrder extends LitElement {
 		.status-lookup form label { min-width: 0; margin: 0; }
 		.status-lookup form input { box-sizing: border-box; width: 100%; min-width: 0; }
 		.status-lookup form button { grid-column: 1 / -1; justify-self: start; }
-		.ship-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75em; margin: .75em 0 1em; }
-		.ship-card { display: grid; gap: .5em; padding: .75em; text-align: left; color: inherit; background: #181818; border: 1px solid #555; border-radius: 5px; cursor: pointer; }
+		.ship-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; margin: .75em 0 1em; }
+		.ship-card { display: grid; grid-template-rows: 240px auto; gap: .75em; min-width: 0; padding: 1em; text-align: left; color: inherit; background: #181818; border: 1px solid #555; border-radius: 5px; cursor: pointer; }
 		.ship-card.selected { border-color: #0af; background: #123247; }
-		.ship-card img { display: block; width: 260px; max-width: 100%; height: auto; object-fit: contain; }
+		.ship-card img { display: block; width: 100%; height: 240px; object-fit: contain; }
+		@media (max-width: 600px) { .ship-cards { grid-template-columns: minmax(0, 1fr); } .ship-card { grid-template-rows: 220px auto; } .ship-card img { height: 220px; } }
 		.field-label { display: inline; }
 		.order-panel { margin: 2em 0; padding: 1.25em; border: 1px solid #555; border-radius: 8px; background: #111c; }
 		h2 { margin-top: 0; }
