@@ -467,7 +467,6 @@ class GTUOrder extends LitElement {
 	@property() private quantities = new Map<keyof typeof prices, number>();
 	@property() private message = '';
 	@property() private orderId = '';
-	@property() private lookupToken = '';
 	@property() private lookupMessage = '';
 	@property() private lookupBusy = false;
 	@property() private busy = false;
@@ -480,7 +479,6 @@ class GTUOrder extends LitElement {
 		this.mode = mode;
 		this.message = '';
 		this.orderId = '';
-		this.lookupToken = '';
 		this.requestUpdate();
 	}
 
@@ -562,9 +560,8 @@ class GTUOrder extends LitElement {
 			});
 			if (!response.ok) throw new Error('The order service could not accept the request.');
 			const result = await response.json();
-			if (!result.success || !result.orderId || !result.lookupToken) throw new Error(result.message || 'The order could not be confirmed.');
+			if (!result.success || !result.orderId) throw new Error(result.message || 'The order could not be confirmed.');
 			this.orderId = String(result.orderId);
-			this.lookupToken = String(result.lookupToken);
 			this.message = 'Your order was submitted successfully and has been received.';
 			form.reset();
 			this.quantities = new Map();
@@ -586,7 +583,6 @@ class GTUOrder extends LitElement {
 			const data = {
 				action: 'lookup',
 				orderId: String(new FormData(form).get('lookupOrderId') ?? '').trim(),
-				lookupToken: String(new FormData(form).get('lookupToken') ?? '').trim(),
 			};
 			const response = await fetch(ORDER_API_URL, {
 				method: 'POST',
@@ -668,14 +664,13 @@ class GTUOrder extends LitElement {
 					<p class="muted">This is an estimate based on the website's listed component prices. Final pricing is confirmed during review.</p>
 					<button class="submit-order" type="submit" ?disabled=${this.busy || !ORDER_API_URL}>${this.busy ? 'Submitting…' : 'Submit order'}</button>
 					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
-					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Order Received</p><p><strong>Private lookup key:</strong> ${this.lookupToken}</p><p class="muted">Save both the Order ID and lookup key. You will need them to check this order's status later.</p>` : ''}</div>` : ''}
+					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Order Received</p><p class="muted">Save your Order ID. You will need it to check this order's status later.</p>` : ''}</div>` : ''}
 				</form>
 				<div class="status-lookup">
 					<h3>Check an existing order</h3>
-					<p class="muted">Enter the Order ID and private lookup key shown after submission. These details only retrieve that specific order.</p>
+					<p class="muted">Enter your Order ID to check its current status.</p>
 					<form @submit=${this.lookup}>
 						<label>Order ID<input name="lookupOrderId" required maxlength="30" placeholder="GTU-YYYYMMDD-XXXXXX"></label>
-						<label>Private lookup key<input name="lookupToken" type="password" required minlength="20" autocomplete="off"></label>
 						<button class="submit-order" type="submit" ?disabled=${this.lookupBusy}>${this.lookupBusy ? 'Checking…' : 'Check order status'}</button>
 						${this.lookupMessage ? html`<p class="notice" role="status">${this.lookupMessage}</p>` : ''}
 					</form>
