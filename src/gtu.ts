@@ -690,9 +690,9 @@ class GTUOrder extends LitElement {
 						<p class="muted">Delivery to any location other than Moria Station (MOR) is subject to an additional delivery charge and the shipbuilder's shipping schedule. Please specify your requested delivery location in the remarks.</p>
 						<label>Additional instructions <textarea name="remarks" rows="3" maxlength="1500" placeholder="Optional notes or delivery details"></textarea></label>
 					</fieldset>
-					<div class="estimate"><span>Estimated component total (per ship/build)</span><strong>${fmt.format(this.total)} ${(document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? ''}</strong></div>
+					<div class="estimate"><span>Total costs for components (per ship)</span><strong>${fmt.format(this.total)} ${(document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? ''}</strong></div>
 					<div class="estimate grand-total"><span>Grand total${this.mode === 'ship' ? ' (' + this.shipQuantity + ' ships)' : this.mode === 'parts' ? '' : ' (quote required)'}</span><strong>${this.grandTotal === null ? 'To be determined' : fmt.format(this.grandTotal) + ' ' + ((document.querySelector('[name="currency"]') as HTMLSelectElement | null)?.value ?? '')}</strong></div>
-					<p class="muted">This is an estimate based on the website's listed component prices. Final pricing is confirmed during review.</p>
+					<p class="muted">This is the total based on the listed component prices at the time of your order.</p>
 					<button class="submit-order" type="submit" ?disabled=${this.busy || !ORDER_API_URL}>${this.busy ? 'Submitting…' : 'Submit order'}</button>
 					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
 					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderIds.length ? html`${this.orderIds.map(id => html`<p><strong>Order ID: ${id}</strong></p>`)}<p>Status: Order Received</p><p class="muted">Save each Order ID. You will need it to check each order's status later.</p>` : ''}</div>` : ''}
@@ -729,7 +729,7 @@ class GTUOrder extends LitElement {
 		button, input, select, textarea { font: inherit; }
 		.order-modes button, .submit-order { padding: .7em 1em; border: 1px solid #666; border-radius: 4px; background: #222; color: #eee; cursor: pointer; }
 		.order-modes button.active { border-color: #0af; background: #123247; }
-		fieldset { margin: 1em 0; padding: 1em; border: 1px solid #444; border-radius: 5px; }
+		fieldset { min-width: 0; margin: 1em 0; padding: 1em; border: 1px solid #444; border-radius: 5px; }
 		legend { padding: 0 .4em; font-weight: bold; }
 		.form-grid {
 			display: grid;
@@ -757,8 +757,8 @@ class GTUOrder extends LitElement {
 		@media (max-width: 520px) {
 			.form-grid { grid-template-columns: minmax(0, 1fr); }
 		}
-		form label { display: grid; gap: .4em; margin: .5em 0; }
-		form input:not([type=file]), form select, form textarea { width: 100%; min-width: 0; padding: .6em; color: #eee; background: #151515; border: 1px solid #666; border-radius: 3px; }
+		form label { display: grid; min-width: 0; gap: .4em; margin: .5em 0; }
+		form input:not([type=file]), form select, form textarea { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: .6em; color: #eee; background: #151515; border: 1px solid #666; border-radius: 3px; }
 		.required { color: #ff9a75; }
 		.component-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .3em 1em; max-height: 360px; overflow: auto; }
 		.component-row { display: flex !important; align-items: center; justify-content: space-between; gap: .5em; padding: .25em 0; }
