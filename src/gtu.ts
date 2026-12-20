@@ -59,7 +59,7 @@ const prices = {
 const ships: Kit[] = [
 	{
 		name: 'Enhanced large transport',
-		img: 'enhanced_large_transport.jpg',
+		img: "Enhanced Large Transport.jpg",
 		description: "In addition to providing logistical flexibility, the Enhanced Large Transport comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
 		components: {
 			LHP: 94,
@@ -79,7 +79,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'Expedition large transport',
-		img: 'expedition_large_transport.jpg',
+		img: "Expedition Large Transport.jpg",
 		components: {
 			BR1: 1,
 			CQL: 1,
@@ -100,7 +100,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'Standard large transport',
-		img: 'standard_large_transport.jpg',
+		img: "Standard Large Transport.jpg",
 		description: "The standard large transport is built with flexibility in cargo types in mind, whether you intend to move large quantities of H2O or denser cargoes. Being equipped with Basic Hull Plates simplify your repairs.",
 		components: {
 			BHP: 90,
@@ -120,7 +120,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'Enhanced heavy freighter',
-		img: 'enhanced_heavy_freighter.jpg',
+		img: "Enhanced Heavy Freighter.jpg",
 		description: "In addition to being the most efficient for hauling dense cargoes, the Enhanced Heavy Freighter comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
 		components: {
 			LHP: 68,
@@ -140,7 +140,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'Standard heavy freighter',
-		img: 'standard_heavy_freighter.jpg',
+		img: "Standard Heavy Freighter.jpg",
 		description: "Heavy freighters are the most efficient for hauling dense metals and ores around the galaxy. Being equipped with Basic Hull Plates simplify your repairs.",
 		components: {
 			BHP: 64,
@@ -160,7 +160,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'Enhanced BEAST',
-		img: 'enhanced_beast.jpg',
+		img: "Enhanced BEAST.jpg",
 		description: "This enhanced BEAST comes equipped with Advanced STL engines and High-powered FTL drives, making it much faster than a normal BEAST. To protect its crew and more precious cargoes, the hull is equipped with Advanced Hull Plates.",
 		components: {
 			AEN: 1,
@@ -180,7 +180,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'Standard BEAST',
-		img: 'standard_beast.jpg',
+		img: "Standard BEAST.jpg",
 		description: "The BEAST provides the same flexibility in cargo types of a large transport but more than doubles the carrying capacity. To overcome the vast inertia of carrying so much cargo while still making its voyages economic, the BEAST is equipped with Fuel-saving Engines and \"Flash-charge\" FTL drives. Large FTL and medium STL fuel tanks provide enough fuel to power this massive BEAST. Being equipped with Basic Hull Plates simplify your repairs.",
 		components: {
 			BHP: 157,
@@ -200,7 +200,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'Firefly FTL courier',
-		img: 'firefly_ftl_courier.jpg',
+		img: "Firefly FTL Courier.jpg",
 		description: "Sometimes small packages need to get places fast. The Firefly FTL courier is designed to move small cargoes over any distance at mind-blowing speeds. With Fuel-efficient STL engines, \"Flash-charge\" FTL drives and Advanced High-G Seats, the Firefly will get important packages to any destination faster than any other production FTL ships. Advanced Hull Plates provide some protection for the crew, though that may not be the most important consideration when packages need to be delivered urgently.",
 		components: {
 			AGS: 1,
@@ -240,7 +240,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'STL-only courier shuttle',
-		img: 'stl-only_courier_shuttle.jpg',
+		img: "[STL-only] Courier.jpg",
 		description: "Equipped with Fuel-efficient STL Engines and Advanced High-G Seats, this high speed STL-only courier shuttle is designed to quickly move cargo within the same system. The Advanced Hull Plates add protection against in-system micrometeoroids.",
 		components: {
 			AGS: 1,
@@ -255,7 +255,7 @@ const ships: Kit[] = [
 	},
 	{
 		name: 'STL-only economy shuttle',
-		img: 'stl-only_economy_shuttle.jpg',
+		img: "[STL-only] Economy Courier.jpg",
 		description: "This ship is equipped with a Glass-based Engine and can only shift cargo within the same system, but is the cheapest ship offered. While slow, it is a good addition to any new fleets and frees up your FTL-capable ships for galactic trading voyages.",
 		components: {
 			BRS: 1,
