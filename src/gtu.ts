@@ -482,7 +482,7 @@ class GTUOrder extends LitElement {
 
 	private chooseShip(name: string) {
 		this.selectedShip = name;
-		const kit = ships.find(item => item.name === name);
+		const kit = [...ships, ...upgrades].find(item => item.name === name);
 		this.quantities = new Map(Object.entries(kit?.components ?? {}) as [keyof typeof prices, number][]);
 		this.requestUpdate();
 	}
@@ -544,6 +544,7 @@ class GTUOrder extends LitElement {
 				companyCode: String(new FormData(form).get('companyCode') ?? '').trim(),
 				discord: String(new FormData(form).get('discord') ?? '').trim(),
 				currency: String(new FormData(form).get('currency') ?? ''),
+				delivery: String(new FormData(form).get('delivery') ?? 'Moria Station (MOR)'),
 				orderType: this.mode,
 				shipName: this.mode === 'ship' ? this.selectedShip : '',
 				components: Object.fromEntries(this.quantities),
