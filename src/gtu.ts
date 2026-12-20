@@ -563,7 +563,7 @@ class GTUOrder extends LitElement {
 					delivery: String(formData.get('delivery') ?? 'Moria Station (MOR)'),
 					orderType: this.mode,
 					shipName: this.mode === 'ship' ? this.selectedShip : '',
-					components: Object.fromEntries(this.quantities),
+					components: this.mode === 'screenshot' ? {} : Object.fromEntries(this.quantities),
 					remarks: String(formData.get('remarks') ?? '').trim(),
 					images: await Promise.all(files.map(file => this.fileAsDataUrl(file))),
 				};
