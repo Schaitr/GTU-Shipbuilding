@@ -60,6 +60,7 @@ const ships: Kit[] = [
 	{
 		name: 'Enhanced large transport',
 		img: 'enhanced_large_transport.jpg',
+		description: "In addition to providing logistical flexibility, the Enhanced Large Transport comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
 		components: {
 			LHP: 94,
 			BR1: 1,
@@ -100,6 +101,7 @@ const ships: Kit[] = [
 	{
 		name: 'Standard large transport',
 		img: 'standard_large_transport.jpg',
+		description: "The standard large transport is built with flexibility in cargo types in mind, whether you intend to move large quantities of H2O or denser cargoes. Being equipped with Basic Hull Plates simplify your repairs.",
 		components: {
 			BHP: 90,
 			BR1: 1,
@@ -119,6 +121,7 @@ const ships: Kit[] = [
 	{
 		name: 'Enhanced heavy freighter',
 		img: 'enhanced_heavy_freighter.jpg',
+		description: "In addition to being the most efficient for hauling dense cargoes, the Enhanced Heavy Freighter comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
 		components: {
 			LHP: 68,
 			BR1: 1,
@@ -138,6 +141,7 @@ const ships: Kit[] = [
 	{
 		name: 'Standard heavy freighter',
 		img: 'standard_heavy_freighter.jpg',
+		description: "Heavy freighters are the most efficient for hauling dense metals and ores around the galaxy. Being equipped with Basic Hull Plates simplify your repairs.",
 		components: {
 			BHP: 64,
 			BR1: 1,
@@ -157,6 +161,7 @@ const ships: Kit[] = [
 	{
 		name: 'Enhanced BEAST',
 		img: 'enhanced_beast.jpg',
+		description: "This enhanced BEAST comes equipped with Advanced STL engines and High-powered FTL drives, making it much faster than a normal BEAST. To protect its crew and more precious cargoes, the hull is equipped with Advanced Hull Plates.",
 		components: {
 			AEN: 1,
 			AHP: 159,
@@ -176,6 +181,7 @@ const ships: Kit[] = [
 	{
 		name: 'Standard BEAST',
 		img: 'standard_beast.jpg',
+		description: "The BEAST provides the same flexibility in cargo types of a large transport but more than doubles the carrying capacity. To overcome the vast inertia of carrying so much cargo while still making its voyages economic, the BEAST is equipped with Fuel-saving Engines and \"Flash-charge\" FTL drives. Large FTL and medium STL fuel tanks provide enough fuel to power this massive BEAST. Being equipped with Basic Hull Plates simplify your repairs.",
 		components: {
 			BHP: 157,
 			BR1: 1,
@@ -195,6 +201,7 @@ const ships: Kit[] = [
 	{
 		name: 'Firefly FTL courier',
 		img: 'firefly_ftl_courier.jpg',
+		description: "Sometimes small packages need to get places fast. The Firefly FTL courier is designed to move small cargoes over any distance at mind-blowing speeds. With Fuel-efficient STL engines, \"Flash-charge\" FTL drives and Advanced High-G Seats, the Firefly will get important packages to any destination faster than any other production FTL ships. Advanced Hull Plates provide some protection for the crew, though that may not be the most important consideration when packages need to be delivered urgently.",
 		components: {
 			AGS: 1,
 			BR1: 1,
@@ -234,6 +241,7 @@ const ships: Kit[] = [
 	{
 		name: 'STL-only courier shuttle',
 		img: 'stl-only_courier_shuttle.jpg',
+		description: "Equipped with Fuel-efficient STL Engines and Advanced High-G Seats, this high speed STL-only courier shuttle is designed to quickly move cargo within the same system. The Advanced Hull Plates add protection against in-system micrometeoroids.",
 		components: {
 			AGS: 1,
 			BRS: 1,
@@ -248,6 +256,7 @@ const ships: Kit[] = [
 	{
 		name: 'STL-only economy shuttle',
 		img: 'stl-only_economy_shuttle.jpg',
+		description: "This ship is equipped with a Glass-based Engine and can only shift cargo within the same system, but is the cheapest ship offered. While slow, it is a good addition to any new fleets and frees up your FTL-capable ships for galactic trading voyages.",
 		components: {
 			BRS: 1,
 			CQT: 1,
@@ -258,6 +267,36 @@ const ships: Kit[] = [
 			SSL: 1,
 		}
 	},
+	{
+		name: "Enhanced Gas Carrier",
+		img: "Enhanced Gas Carrier.jpg",
+		description: "Besides being good at hauling light gases, the Enhanced Gas Carrier comes with Fuel-saving Engines and a \"Flash-charge\" FTL drive for faster galactic travel. Larger FTL and STL fuel tanks extend your range before having to refuel. Your travel time will also be reduced as the lighter hull plates result in a less overall mass and faster ship speeds.",
+		components: {FFC: 1, FSE: 1, LFE: 3, MFE: 2, QCR: 1, SFE: 1, VCB: 1, MSL: 1, LFL: 1, LHP: 117, SSC: 178, BR1: 1, CQL: 1}
+	},
+	{
+		name: "Standard Gas Carrier",
+		img: "Standard Gas Carrier.jpg",
+		description: "Gas carriers make hauling gases like Helium or Hydrogen in large quantities easy. Being equipped with Basic Hull Plates simplify your repairs.",
+		components: {FFC: 1, ENG: 1, LFE: 3, MFE: 1, RCT: 1, SFE: 2, VCB: 1, SSL: 1, SFL: 1, BHP: 114, SSC: 171, BR1: 1, CQL: 1}
+	},
+	{
+		name: "STL-only Gateway Large Transport",
+		img: "[STL-only] Gateway Large Transport.jpg",
+		description: "Based on a standard large transport build with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway Large Transport specialises in moving cargoes through gateways or within the same system.",
+		components: {FSE: 1, LCB: 1, SSL: 1, BHP: 87, SSC: 115, BRS: 1, CQM: 1}
+	},
+	{
+		name: "STL-only Gateway Heavy Freighter",
+		img: "[STL-only] Gateway Heavy Freighter.jpg",
+		description: "Based on a standard heavy freighter build with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway Heavy Freighter specialises in moving cargoes through gateways or within the same system.",
+		components: {FSE: 1, WCB: 1, SSL: 1, BHP: 60, SSC: 65, BRS: 1, CQS: 1}
+	},
+	{
+		name: "STL-only Gateway BEAST",
+		img: "[STL-only] Gateway BEAST.jpg",
+		description: "Based on a standard BEAST with fuel-saving STL engines but without the FTL engines or fuel tanks, the Gateway BEAST specialises in moving cargoes through gateways or within the same system.",
+		components: {FSE: 1, HCB: 1, SSL: 1, BHP: 152, SSC: 265, BRS: 1, CQL: 1}
+	}
 ];
 const upgrades: Kit[] = [
 	{
@@ -296,6 +335,7 @@ const upgrades: Kit[] = [
 interface Kit {
 	name: string,
 	img: string,
+	description?: string,
 	components: Partial<Record<keyof typeof prices, number>>
 }
 
@@ -360,7 +400,8 @@ export class GTUTable extends LitElement {
 			<article @click=${() => this.onKitClick(kit)}>
 				<h3>${kit.name}</h3>
 				<b>$${fmt.format(total)}</b>
-				<img src="imgs/${kit.img}">
+				<img src="imgs/${kit.img}" alt="${kit.name}">
+				${kit.description ? html`<p class="kit-description">${kit.description}</p>` : ''}
 			</article>
 		`
 	}
@@ -435,6 +476,7 @@ export class GTUTable extends LitElement {
 				h3 {
 					margin: 0 0 0.5em;
 				}
+				.kit-description { margin: .75em 0 0; color: #bbb; line-height: 1.5; }
 
 				img {
 					display: block;
