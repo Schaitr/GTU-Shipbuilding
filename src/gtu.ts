@@ -465,8 +465,10 @@ class GTUOrder extends LitElement {
 	@property() private mode: 'ship' | 'parts' | 'screenshot' = 'ship';
 	@property() private selectedShip = '';
 	@property() private quantities = new Map<keyof typeof prices, number>();
+	@property() private shipQuantity = 1;
+	@property() private screenshotQuantity = 1;
 	@property() private message = '';
-	@property() private orderId = '';
+	@property() private orderIds: string[] = [];
 	@property() private lookupMessage = '';
 	@property() private lookupBusy = false;
 	@property() private busy = false;
@@ -486,6 +488,14 @@ class GTUOrder extends LitElement {
 		this.selectedShip = name;
 		const kit = [...ships, ...upgrades].find(item => item.name === name);
 		this.quantities = new Map(Object.entries(kit?.components ?? {}) as [keyof typeof prices, number][]);
+		this.requestUpdate();
+	}
+
+	private updateOrderQuantity(event: Event, mode: 'ship' | 'screenshot') {
+		const input = event.target as HTMLInputElement;
+		const quantity = Math.min(5, Math.max(1, Math.floor(input.valueAsNumber || 1)));
+		if (mode === 'ship') this.shipQuantity = quantity;
+		else this.screenshotQuantity = quantity;
 		this.requestUpdate();
 	}
 
