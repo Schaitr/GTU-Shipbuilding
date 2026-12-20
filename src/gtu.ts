@@ -458,7 +458,7 @@ function entries<T extends object>(obj: T) {
 
 // Customer ordering interface. Configure this with the deployed HTTPS order API
 // before enabling live submissions. The API must validate and store orders server-side.
-const ORDER_API_URL = '';
+const ORDER_API_URL = 'https://script.google.com/macros/s/AKfycbzSHzgvVKgs1c8wctG-Iotp2dbSvJ8vkkLx5UdgRv9XhgOCWbDaTfklGmZjTX-08yj5sg/exec';
 
 @customElement('gtu-order')
 class GTUOrder extends LitElement {
@@ -467,6 +467,9 @@ class GTUOrder extends LitElement {
 	@property() private quantities = new Map<keyof typeof prices, number>();
 	@property() private message = '';
 	@property() private orderId = '';
+	@property() private lookupToken = '';
+	@property() private lookupMessage = '';
+	@property() private lookupBusy = false;
 	@property() private busy = false;
 
 	private get total() {
@@ -477,6 +480,7 @@ class GTUOrder extends LitElement {
 		this.mode = mode;
 		this.message = '';
 		this.orderId = '';
+		this.lookupToken = '';
 		this.requestUpdate();
 	}
 
@@ -533,8 +537,8 @@ class GTUOrder extends LitElement {
 			this.message = 'Only image files can be uploaded.';
 			return;
 		}
-		if (files.reduce((sum, file) => sum + file.size, 0) > 5 * 1024 * 1024) {
-			this.message = 'Please keep the combined screenshot size below 5 MB.';
+		if (files.reduce((sum, file) => sum + file.size, 0) > 4 * 1024 * 1024) {
+			this.message = 'Please keep the combined screenshot size at or below 4 MB.';
 			return;
 		}
 		this.busy = true;
@@ -558,8 +562,9 @@ class GTUOrder extends LitElement {
 			});
 			if (!response.ok) throw new Error('The order service could not accept the request.');
 			const result = await response.json();
-			if (!result.success || !result.orderId) throw new Error(result.message || 'The order could not be confirmed.');
+			if (!result.success || !result.orderId || !result.lookupToken) throw new Error(result.message || 'The order could not be confirmed.');
 			this.orderId = String(result.orderId);
+			this.lookupToken = String(result.lookupToken);
 			this.message = 'Your order was submitted successfully and is awaiting approval.';
 			form.reset();
 			this.quantities = new Map();
@@ -571,8 +576,36 @@ class GTUOrder extends LitElement {
 		}
 	}
 
+	private async lookup(event: SubmitEvent) {
+		event.preventDefault();
+		this.lookupMessage = '';
+		const form = event.currentTarget as HTMLFormElement;
+		if (!form.reportValidity()) return;
+		this.lookupBusy = true;
+		try {
+			const data = {
+				action: 'lookup',
+				orderId: String(new FormData(form).get('lookupOrderId') ?? '').trim(),
+				lookupToken: String(new FormData(form).get('lookupToken') ?? '').trim(),
+			};
+			const response = await fetch(ORDER_API_URL, {
+				method: 'POST',
+				headers: {'Content-Type': 'text/plain;charset=utf-8'},
+				body: JSON.stringify(data),
+			});
+			if (!response.ok) throw new Error('The order service could not retrieve the status.');
+			const result = await response.json();
+			if (!result.success) throw new Error(result.message || 'Status lookup failed.');
+			this.lookupMessage = 'Status: ' + String(result.status) + (result.submittedAt ? ' · Submitted: ' + new Date(result.submittedAt).toLocaleString() : '');
+		} catch (error) {
+			this.lookupMessage = error instanceof Error ? error.message : 'Status lookup failed. Please try again.';
+		} finally {
+			this.lookupBusy = false;
+		}
+	}
+
 	protected render() {
-		const selectedKit = ships.find(item => item.name === this.selectedShip);
+		const selectedKit = [...ships, ...upgrades].find(item => item.name === this.selectedShip);
 		return html`
 			<section class="order-panel">
 				<h2>Place an Order</h2>
@@ -586,8 +619,8 @@ class GTUOrder extends LitElement {
 					<fieldset>
 						<legend>Customer details</legend>
 						<div class="form-grid">
-							<label>Username <span class="required">*</span><input name="username" required maxlength="80" autocomplete="username"></label>
-							<label>Company Code <span class="required">*</span><input name="companyCode" required maxlength="40"></label>
+							<label>Username <span class="required">*</span><input name="username" required maxlength="60" autocomplete="username"></label>
+							<label>Company Code <span class="required">*</span><input name="companyCode" required maxlength="30"></label>
 							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
 							<label>Preferred currency <span class="required">*</span><select name="currency" required><option value="">Select currency</option><option>NCC</option><option>ICA</option><option>CIS</option><option>AIC</option></select></label>
 						</div>
@@ -619,7 +652,7 @@ class GTUOrder extends LitElement {
 							<fieldset>
 								<legend>Desired build screenshot</legend>
 								<label>Upload image(s) <span class="required">*</span><input name="buildImages" type="file" accept="image/*" multiple required></label>
-								<p class="muted">Image uploads are limited to 5 MB combined.</p>
+								<p class="muted">Image uploads are limited to 4 MB combined.</p>
 							</fieldset>
 						` : ''}
 					<fieldset>
@@ -632,13 +665,25 @@ class GTUOrder extends LitElement {
 					<p class="muted">This is an estimate based on the website's listed component prices. Final pricing is confirmed during review.</p>
 					<button class="submit-order" type="submit" ?disabled=${this.busy || !ORDER_API_URL}>${this.busy ? 'Submitting…' : 'Submit order'}</button>
 					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
-					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Pending Approval</p>` : ''}</div>` : ''}
+					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderId ? html`<p><strong>Order ID: ${this.orderId}</strong></p><p>Status: Pending Approval</p><p><strong>Private lookup key:</strong> ${this.lookupToken}</p><p class="muted">Save both the Order ID and lookup key. You will need them to check this order's status later.</p>` : ''}</div>` : ''}
 				</form>
+				<div class="status-lookup">
+					<h3>Check an existing order</h3>
+					<p class="muted">Enter the Order ID and private lookup key shown after submission. These details only retrieve that specific order.</p>
+					<form @submit=${this.lookup}>
+						<label>Order ID<input name="lookupOrderId" required maxlength="30" placeholder="GTU-YYYYMMDD-XXXXXX"></label>
+						<label>Private lookup key<input name="lookupToken" type="password" required minlength="20" autocomplete="off"></label>
+						<button class="submit-order" type="submit" ?disabled=${this.lookupBusy}>${this.lookupBusy ? 'Checking…' : 'Check order status'}</button>
+						${this.lookupMessage ? html`<p class="notice" role="status">${this.lookupMessage}</p>` : ''}
+					</form>
+				</div>
 			</section>
 		`;
 	}
 
 	static styles = css`
+		.status-lookup { margin-top: 1.5em; padding-top: 1em; border-top: 1px solid #555; }
+		.status-lookup form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75em; align-items: end; }
 		.order-panel { margin: 2em 0; padding: 1.25em; border: 1px solid #555; border-radius: 8px; background: #111c; }
 		h2 { margin-top: 0; }
 		.intro, .muted { color: #bbb; line-height: 1.5; }
