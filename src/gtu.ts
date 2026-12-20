@@ -620,7 +620,7 @@ class GTUOrder extends LitElement {
 						<legend>Customer details</legend>
 						<div class="form-grid">
 							<label>Username <span class="required">*</span><input name="username" required maxlength="60" autocomplete="username"></label>
-							<label>Company Code <span class="required">*</span><input name="companyCode" required minlength="4" maxlength="4" title="Company Code must be exactly 4 characters."></label>
+							<label>Company Code <span class="required">*</span><input name="companyCode" required minlength="1" maxlength="4" title="Company Code must be between 1 and 4 characters."></label>
 							<label>Discord username (optional)<input name="discord" maxlength="80" placeholder="Optional"></label>
 						</div>
 					</fieldset>
