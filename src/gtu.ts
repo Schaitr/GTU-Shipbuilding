@@ -530,19 +530,6 @@ class GTUOrder extends LitElement {
 		this.requestUpdate();
 	}
 
-	private populateFromInformation() {
-		const selected = new Map(gtuTable.count);
-		if (!selected.size) {
-			window.alert('No components are selected in the Information section yet.');
-			return;
-		}
-		this.quantities = selected;
-		this.mode = 'parts';
-		this.selectedShip = '';
-		this.message = '';
-		this.orderIds = [];
-		this.requestUpdate();
-	}
 
 	private updateQuantity(event: Event, code: keyof typeof prices) {
 		const input = event.target as HTMLInputElement;
@@ -697,8 +684,7 @@ class GTUOrder extends LitElement {
 					${this.mode === 'parts' ? html`
 							<fieldset>
 								<legend>Choose components and quantities</legend>
-								<button type="button" class="import-components" @click=${this.populateFromInformation}>Use components selected in Information</button>
-								<div class="component-list">
+												<div class="component-list">
 									${entries(prices).map(([code, price]) => html`
 										<label class="component-row"><span>${code}<small>${fmt.format(price)} each</small></span><input aria-label=${'Quantity of ' + code} type="number" min="0" step="1" .value=${String(this.quantities.get(code) ?? '')} @input=${(e: Event) => this.updateQuantity(e, code)}></label>
 									`)}
