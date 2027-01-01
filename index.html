@@ -1,27 +1,25 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>GTU Shipworks</title>
-	<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07090b">
+  <title>GTU Shipworks</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-	<main>
-		<h1>GTU Shipworks</h1>
-		<nav class="site-navigation" aria-label="Main navigation">
-			<a href="#information">Information</a>
-			<a href="#order">Go straight to Order</a>
-		</nav>
-		<section id="information">
-			<h2>Information &amp; Build Calculator</h2>
-			<p>Browse ship kits and experiment with component selections and pricing. Nothing is submitted until you complete the Order section.</p>
-			<gtu-table></gtu-table>
-		</section>
-		<section id="order">
-			<gtu-order></gtu-order>
-		</section>
-	</main>
-	<script type="module" src="./dist/gtu.js"></script>
+  <main>
+    <header class="site-header">
+      <div>
+        <h1>GTU Shipworks</h1>
+        <p>Choose a pre-built ship, assemble a custom build, or upload a screenshot of your desired design. All orders are reviewed before entering the production schedule.</p>
+      </div>
+      <a class="header-link" href="#order">Place or check an order</a>
+    </header>
+    <section id="order" aria-label="Order builder">
+      <gtu-order></gtu-order>
+    </section>
+  </main>
+  <script type="module" src="./dist/gtu.js"></script>
 </body>
 </html>
