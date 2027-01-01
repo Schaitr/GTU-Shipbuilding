@@ -630,7 +630,7 @@ class GTUOrder extends LitElement {
 		return html`
 			<section class="order-panel" id="order-panel">
 				<h2>Place an Order</h2>
-				<p class="intro">Choose a pre-built ship, assemble a custom component order, or upload a screenshot of your desired build. All orders are reviewed before being added to the production schedule.</p>
+				<p class="intro">Choose a pre-built ship, assemble a custom component order, or upload a screenshot of your desired build. Selecting a pre-built ship populates the parts needed, and you can change the components if required. All orders are reviewed before being added to the production schedule.</p>
 				<div class="order-modes" role="group" aria-label="Order type">
 					<button type="button" class=${this.mode === 'ship' ? 'active' : ''} @click=${() => this.chooseMode('ship')}>Pre-built ship</button>
 					<button type="button" class=${this.mode === 'parts' ? 'active' : ''} @click=${() => this.chooseMode('parts')}>Choose components</button>
