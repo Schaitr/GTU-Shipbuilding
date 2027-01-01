@@ -462,8 +462,6 @@ class GTUOrder extends LitElement {
 	@property() private screenshotQuantity = 1;
 	@property() private message = '';
 	@property() private orderIds: string[] = [];
-	@property() private lookupMessage = '';
-	@property() private lookupBusy = false;
 	@property() private busy = false;
 
 	private readonly handleAddToOrder = (event: Event) => {
@@ -627,33 +625,6 @@ class GTUOrder extends LitElement {
 		}
 	}
 
-	private async lookup(event: SubmitEvent) {
-		event.preventDefault();
-		this.lookupMessage = '';
-		const form = event.currentTarget as HTMLFormElement;
-		if (!form.reportValidity()) return;
-		this.lookupBusy = true;
-		try {
-			const data = {
-				action: 'lookup',
-				orderId: String(new FormData(form).get('lookupOrderId') ?? '').trim(),
-			};
-			const response = await fetch(ORDER_API_URL, {
-				method: 'POST',
-				headers: {'Content-Type': 'text/plain;charset=utf-8'},
-				body: JSON.stringify(data),
-			});
-			if (!response.ok) throw new Error('The order service could not retrieve the status.');
-			const result = await response.json();
-			if (!result.success) throw new Error(result.message || 'Status lookup failed.');
-			this.lookupMessage = 'Status: ' + String(result.status) + (result.submittedAt ? ' · Submitted: ' + new Date(result.submittedAt).toLocaleString() : '');
-		} catch (error) {
-			this.lookupMessage = error instanceof Error ? error.message : 'Status lookup failed. Please try again.';
-		} finally {
-			this.lookupBusy = false;
-		}
-	}
-
 	protected render() {
 		const selectedKit = ships.find(item => item.name === this.selectedShip);
 		return html`
@@ -724,25 +695,11 @@ class GTUOrder extends LitElement {
 					${!ORDER_API_URL ? html`<p class="setup-note">Order submission is not live yet. The secure order service must be connected before customers can submit orders.</p>` : ''}
 					${this.message ? html`<div class="notice" role="status">${this.message}${this.orderIds.length ? html`${this.orderIds.map(id => html`<p><strong>Order ID: ${id}</strong></p>`)}<p>Status: Order Received</p><p class="muted">Save each Order ID. You will need it to check each order's status later.</p>` : ''}</div>` : ''}
 				</form>
-				<div class="status-lookup">
-					<h3>Check an existing order</h3>
-					<p class="muted">Enter your Order ID to check its current status.</p>
-					<form @submit=${this.lookup}>
-						<label>Order ID<input name="lookupOrderId" required maxlength="30" placeholder="GTU-YYYYMMDD-XXXXXX"></label>
-						<button class="submit-order" type="submit" ?disabled=${this.lookupBusy}>${this.lookupBusy ? 'Checking…' : 'Check order status'}</button>
-						${this.lookupMessage ? html`<p class="notice" role="status">${this.lookupMessage}</p>` : ''}
-					</form>
-				</div>
 			</section>
 		`;
 	}
 
 	static styles = css`
-		.status-lookup { margin-top: 1.5em; padding-top: 1em; border-top: 1px solid #555; }
-		.status-lookup form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em 1.25em; align-items: end; }
-		.status-lookup form label { min-width: 0; margin: 0; }
-		.status-lookup form input { box-sizing: border-box; width: 100%; min-width: 0; }
-		.status-lookup form button { grid-column: 1 / -1; justify-self: start; }
 		.ship-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1em; margin: .75em 0 1em; }
 		.ship-card { display: grid; grid-template-rows: 240px auto; gap: .75em; min-width: 0; padding: 1em; text-align: left; color: inherit; background: #181818; border: 1px solid #555; border-radius: 5px; cursor: pointer; }
 		.ship-card.selected { border-color: #0af; background: #123247; }
@@ -795,6 +752,6 @@ class GTUOrder extends LitElement {
 		.submit-order { background: #07527a; border-color: #0af; }
 		.submit-order:disabled { opacity: .5; cursor: not-allowed; }
 		.setup-note, .notice { padding: .8em; border-radius: 4px; background: #332b16; color: #ffe0a0; }
-		@media (max-width: 600px) { .order-panel { padding: .8em; } .order-modes { display: grid; } .estimate { flex-direction: column; } .status-lookup form { grid-template-columns: minmax(0, 1fr); } .status-lookup form button { grid-column: auto; } }
+		@media (max-width: 600px) { .order-panel { padding: .8em; } .order-modes { display: grid; } .estimate { flex-direction: column; } }
 	`;
 }
